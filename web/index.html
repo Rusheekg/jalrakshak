@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JalRakshak — tank &amp; hidden-loss decision</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;background:#0b1620;color:#e8f1f5}
+ main{max-width:920px;margin:auto;padding:24px}
+ .card{background:#122634;border-radius:14px;padding:18px;margin:14px 0}
+ .alert{border-left:5px solid #ff5a5a}.decision{font-size:28px;font-weight:800}
+ .muted{color:#9db8c4;font-size:14px} button{background:#18b7a5;border:0;padding:10px 16px;
+ border-radius:9px;font-weight:700;cursor:pointer} input,select{padding:8px;border-radius:8px}
+</style></head><body><main>
+<h1>💧 JalRakshak</h1>
+<p class="muted">December morning · municipal supply cut · tanker delayed ·
+<b>demo data: synthetic</b> · deterministic maths, not ML ·
+daily readings flag unexplained loss, they do not locate it.</p>
+
+<section class="card"><h2>Daily usage (kL) — last 35 days</h2>
+<canvas id="chart" width="860" height="240" style="width:100%"></canvas>
+<p class="muted">Red = 3 straight days &gt;15% above same-weekday baseline.</p></section>
+
+<section class="card alert"><h2>⚠ Hidden-loss alert</h2>
+<p id="alertText">Loading…</p>
+<label>Role <select id="role"><option value="manager">Manager</option>
+<option value="resident">Resident</option></select></label>
+<button id="confirmBtn">Confirm inspection ticket</button>
+<p id="confirmOut" class="muted"></p></section>
+
+<section class="card"><h2>Tank decision</h2>
+<p>Tank 40,000 L at <b>32%</b> · next supply in 10h · tanker lead 3h</p>
+<label>Outflow <span id="outVal">2.05</span> kL/hr
+<input id="outflow" type="range" min="0.6" max="3" step="0.05" value="2.05" style="width:60%"></label>
+<p class="decision" id="decision"></p><p id="reason" class="muted"></p></section>
+<p class="muted">₹999/building/month for societies, hostels and PGs.
+AWS: SAM local API + DynamoDB Local conditional confirm + Cedar policy.
+If this page cannot reach the local API it says so — it never fakes a confirm.</p>
+</main>
+<script>
+// Embedded synthetic series mirroring data/sample-readings.csv (demo fallback
+// for the chart only; alert numbers below match the Python logic output).
+const base=[42,42,42,42,42,38,36], readings=[];
+for(let i=0;i<35;i++){const d=new Date(2026,10,14+i);
+ let u=base[(d.getDay()+6)%7]; if(i>=32)u*=1.18;
+ readings.push({date:d.toISOString().slice(0,10),usage_kl:+u.toFixed(2)});}
+const c=document.getElementById('chart'),x=c.getContext('2d'),max=55;
+readings.forEach((r,i)=>{const h=r.usage_kl/max*210;
+ x.fillStyle=i>=32?'#ff5a5a':'#18b7a5';
+ x.fillRect(10+i*24,225-h,17,h);});
+document.getElementById('alertText').textContent=
+ 'Usage 18.4% above baseline for 3 days — 7.74 kL/day extra '+
+ '(≈₹581/day at an assumed ₹75/kL, manager-editable). Inspect now.';
+const API='http://127.0.0.1:3000'; let confirmed=false;
+document.getElementById('confirmBtn').onclick=async()=>{
+ const role=document.getElementById('role').value,out=document.getElementById('confirmOut');
+ try{const r=await fetch(API+'/confirm',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({ticket_id:'demo-ticket-1',role})});
+  out.textContent='API '+r.status+': '+(await r.text());
+ }catch(e){ // honest offline mirror of policy.cedar, labelled as such
+  if(role!=='manager')out.textContent='Offline demo mirror: DENY — resident cannot confirm (policy.cedar). Start SAM local for the real check.';
+  else if(confirmed)out.textContent='Offline demo mirror: 409 already confirmed. Start SAM local + DynamoDB Local for the real conditional write.';
+  else{confirmed=true;out.textContent='Offline demo mirror: ticket confirmed once. Start SAM local for the real path.';}
+ }};
+function tank(){const o=+document.getElementById('outflow').value;
+ document.getElementById('outVal').textContent=o.toFixed(2);
+ const hours=40000*0.32/(o*1000);
+ const dec=hours<13?'ORDER TANKER':'MONITOR';
+ document.getElementById('decision').textContent=dec;
+ document.getElementById('reason').textContent=
+  hours.toFixed(1)+'h of water left vs next supply in 10h + 3h tanker lead.';}
+document.getElementById('outflow').oninput=tank; tank();
+</script></body></html>

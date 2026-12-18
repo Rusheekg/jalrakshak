@@ -1,0 +1,7 @@
+{
+  "usable_l": 8000,
+  "hours_left": 13.33,
+  "decision": "RESTRICT",
+  "reason": "Tank at 20% with 13.3h left: restrict non-essential use.",
+  "order_within_hours": 10.33
+}

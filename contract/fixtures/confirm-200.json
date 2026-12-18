@@ -1,0 +1,6 @@
+{
+  "ticket_id": "JR-2026-12-18",
+  "status": "CONFIRMED",
+  "store": "dynamodb",
+  "authz": "cedar"
+}

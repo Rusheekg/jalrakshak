@@ -1,0 +1,4 @@
+{
+  "error": "DENY: resident cannot confirm tickets",
+  "authz": "cedar"
+}

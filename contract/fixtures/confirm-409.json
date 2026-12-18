@@ -1,0 +1,4 @@
+{
+  "error": "already confirmed",
+  "store": "dynamodb"
+}

@@ -1,0 +1,280 @@
+{
+  "data_label": "Synthetic demo data",
+  "alerts": [
+    {
+      "alert_date": "2026-12-18",
+      "days": [
+        {
+          "date": "2026-12-16",
+          "actual_kl": 49.6,
+          "expected_kl": 41.89,
+          "excess_kl": 7.71
+        },
+        {
+          "date": "2026-12-17",
+          "actual_kl": 50.02,
+          "expected_kl": 42.04,
+          "excess_kl": 7.98
+        },
+        {
+          "date": "2026-12-18",
+          "actual_kl": 49.7,
+          "expected_kl": 42.16,
+          "excess_kl": 7.54
+        }
+      ],
+      "excess_kl_per_day": 7.74,
+      "excess_pct": 18.4,
+      "cost_per_day_inr": 581,
+      "tariff_per_kl_inr": 75.0,
+      "message": "Usage has been above the same-weekday baseline for 3 straight days. This flags unexplained loss; it does not locate it. Inspect."
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-11-14",
+      "usage_kl": 37.62,
+      "expected_kl": null,
+      "excess_kl": null,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-15",
+      "usage_kl": 36.19,
+      "expected_kl": 37.62,
+      "excess_kl": -1.43,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-16",
+      "usage_kl": 41.8,
+      "expected_kl": 36.91,
+      "excess_kl": 4.89,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-17",
+      "usage_kl": 41.64,
+      "expected_kl": 37.62,
+      "excess_kl": 4.02,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-18",
+      "usage_kl": 41.99,
+      "expected_kl": 39.63,
+      "excess_kl": 2.36,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-19",
+      "usage_kl": 41.99,
+      "expected_kl": 41.64,
+      "excess_kl": 0.35,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-20",
+      "usage_kl": 41.98,
+      "expected_kl": 41.72,
+      "excess_kl": 0.26,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-21",
+      "usage_kl": 37.95,
+      "expected_kl": 41.8,
+      "excess_kl": -3.85,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-22",
+      "usage_kl": 35.72,
+      "expected_kl": 41.72,
+      "excess_kl": -6.0,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-23",
+      "usage_kl": 41.7,
+      "expected_kl": 41.64,
+      "excess_kl": 0.06,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-24",
+      "usage_kl": 42.23,
+      "expected_kl": 41.67,
+      "excess_kl": 0.56,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-25",
+      "usage_kl": 41.79,
+      "expected_kl": 41.7,
+      "excess_kl": 0.09,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-26",
+      "usage_kl": 42.21,
+      "expected_kl": 41.75,
+      "excess_kl": 0.46,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-27",
+      "usage_kl": 42.34,
+      "expected_kl": 41.79,
+      "excess_kl": 0.55,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-28",
+      "usage_kl": 38.44,
+      "expected_kl": 37.78,
+      "excess_kl": 0.66,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-29",
+      "usage_kl": 36.53,
+      "expected_kl": 35.95,
+      "excess_kl": 0.58,
+      "flagged": false
+    },
+    {
+      "date": "2026-11-30",
+      "usage_kl": 41.68,
+      "expected_kl": 41.75,
+      "excess_kl": -0.07,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-01",
+      "usage_kl": 41.68,
+      "expected_kl": 41.94,
+      "excess_kl": -0.26,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-02",
+      "usage_kl": 42.28,
+      "expected_kl": 41.89,
+      "excess_kl": 0.39,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-03",
+      "usage_kl": 42.09,
+      "expected_kl": 42.1,
+      "excess_kl": -0.01,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-04",
+      "usage_kl": 41.64,
+      "expected_kl": 42.16,
+      "excess_kl": -0.52,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-05",
+      "usage_kl": 38.21,
+      "expected_kl": 37.95,
+      "excess_kl": 0.26,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-06",
+      "usage_kl": 36.45,
+      "expected_kl": 36.19,
+      "excess_kl": 0.26,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-07",
+      "usage_kl": 42.4,
+      "expected_kl": 41.7,
+      "excess_kl": 0.7,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-08",
+      "usage_kl": 41.66,
+      "expected_kl": 41.68,
+      "excess_kl": -0.02,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-09",
+      "usage_kl": 41.76,
+      "expected_kl": 41.99,
+      "excess_kl": -0.23,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-10",
+      "usage_kl": 41.41,
+      "expected_kl": 42.09,
+      "excess_kl": -0.68,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-11",
+      "usage_kl": 42.57,
+      "expected_kl": 41.98,
+      "excess_kl": 0.59,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-12",
+      "usage_kl": 37.66,
+      "expected_kl": 38.08,
+      "excess_kl": -0.42,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-13",
+      "usage_kl": 36.27,
+      "expected_kl": 36.32,
+      "excess_kl": -0.05,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-14",
+      "usage_kl": 42.05,
+      "expected_kl": 41.75,
+      "excess_kl": 0.3,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-15",
+      "usage_kl": 42.11,
+      "expected_kl": 41.67,
+      "excess_kl": 0.44,
+      "flagged": false
+    },
+    {
+      "date": "2026-12-16",
+      "usage_kl": 49.6,
+      "expected_kl": 41.89,
+      "excess_kl": 7.71,
+      "flagged": true
+    },
+    {
+      "date": "2026-12-17",
+      "usage_kl": 50.02,
+      "expected_kl": 42.04,
+      "excess_kl": 7.98,
+      "flagged": true
+    },
+    {
+      "date": "2026-12-18",
+      "usage_kl": 49.7,
+      "expected_kl": 42.16,
+      "excess_kl": 7.54,
+      "flagged": true
+    }
+  ]
+}

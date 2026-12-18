@@ -1,0 +1,7 @@
+{
+  "usable_l": 12800,
+  "hours_left": 6.24,
+  "decision": "ORDER_TANKER",
+  "reason": "Tank empties in 6.2h, before the next supply (10.0h) plus 3h tanker lead time.",
+  "order_within_hours": 3.24
+}
