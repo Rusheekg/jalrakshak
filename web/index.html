@@ -1,72 +1,421 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JalRakshak — tank &amp; hidden-loss decision</title>
+<title>JalRakshak | Water early warning</title>
 <style>
- body{font-family:system-ui,sans-serif;margin:0;background:#0b1620;color:#e8f1f5}
- main{max-width:920px;margin:auto;padding:24px}
- .card{background:#122634;border-radius:14px;padding:18px;margin:14px 0}
- .alert{border-left:5px solid #ff5a5a}.decision{font-size:28px;font-weight:800}
- .muted{color:#9db8c4;font-size:14px} button{background:#18b7a5;border:0;padding:10px 16px;
- border-radius:9px;font-weight:700;cursor:pointer} input,select{padding:8px;border-radius:8px}
-</style></head><body><main>
-<h1>💧 JalRakshak</h1>
-<p class="muted">December morning · municipal supply cut · tanker delayed ·
-<b>demo data: synthetic</b> · deterministic maths, not ML ·
-daily readings flag unexplained loss, they do not locate it.</p>
-
-<section class="card"><h2>Daily usage (kL) — last 35 days</h2>
-<canvas id="chart" width="860" height="240" style="width:100%"></canvas>
-<p class="muted">Red = 3 straight days &gt;15% above same-weekday baseline.</p></section>
-
-<section class="card alert"><h2>⚠ Hidden-loss alert</h2>
-<p id="alertText">Loading…</p>
-<label>Role <select id="role"><option value="manager">Manager</option>
-<option value="resident">Resident</option></select></label>
-<button id="confirmBtn">Confirm inspection ticket</button>
-<p id="confirmOut" class="muted"></p></section>
-
-<section class="card"><h2>Tank decision</h2>
-<p>Tank 40,000 L at <b>32%</b> · next supply in 10h · tanker lead 3h</p>
-<label>Outflow <span id="outVal">2.05</span> kL/hr
-<input id="outflow" type="range" min="0.6" max="3" step="0.05" value="2.05" style="width:60%"></label>
-<p class="decision" id="decision"></p><p id="reason" class="muted"></p></section>
-<p class="muted">₹999/building/month for societies, hostels and PGs.
-AWS: SAM local API + DynamoDB Local conditional confirm + Cedar policy.
-If this page cannot reach the local API it says so — it never fakes a confirm.</p>
-</main>
+:root{--ink:#22392e;--sage:#7a9b6b;--gold:#c8963c;--line:#d9d6cb;--loss:#b5523b;--serif:"Playfair Display",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif}
+.strip{position:sticky;top:0;z-index:1;text-align:center;background:var(--ink);color:#f7f5f0;padding:9px;font-size:12px;letter-spacing:.09em}
+.wrap{width:min(1100px,100% - 48px);margin:auto}
+header,.row,.points,.actions,.stats{display:flex;align-items:center;gap:12px}
+header,.row,.points{justify-content:space-between}
+header{padding:15px 0}
+.brand{font:25px var(--serif)}
+small,label,p,footer,.legend{color:#596359}
+small,label,.legend,footer{font-size:13px}
+small{display:block}
+input,select,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:white;padding:7px}
+select{margin-left:8px}
+button{height:48px;padding:0 20px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:white;font-weight:500;cursor:pointer}
+button:hover{background:#395641}
+button:disabled{opacity:.55;cursor:default}
+#choose{background:transparent;color:var(--ink)}
+#choose:hover{background:#fff8}
+.hero{background:#eaeae1;padding:52px 0 36px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:6%}
+.hero .grid{align-items:center}
+.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:600;color:#586452}
+.eyebrow:before{content:"";display:inline-block;background:var(--sage);width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:2px}
+h1,h2,h3{font:400 60px/1.03 var(--serif);letter-spacing:-.035em;margin:18px 0}
+em{color:#68885b}
+.hero p{max-width:470px;font-size:16px;line-height:1.65;margin:0 0 24px}
+.stats{margin-top:21px;gap:36px;align-items:start}
+.stats strong{display:block;font-size:28px;font-weight:600}
+#tariff{width:65px;padding:3px}
+.art{width:100%;max-width:395px;justify-self:center}
+.hero:after{content:"";display:block;width:72px;border-bottom:1px solid var(--gold);margin:18px auto -14px}
+.points{padding:26px 0;font-weight:600;border-bottom:1px solid var(--line)}
+.points span:before{content:"◇";color:var(--gold);margin-right:10px}
+main.grid{padding:65px 0;align-items:start}
+h2{font-size:40px;margin:0 0 20px}
+section h2,footer{border-bottom:1px solid var(--line);padding-bottom:20px}
+section,aside{min-width:0}
+canvas{width:100%;height:300px;display:block}
+.legend{display:flex;gap:15px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:14px;height:10px;background:var(--sage);margin-right:6px}
+.legend span:nth-child(2):before{height:2px;background:var(--ink);vertical-align:middle}
+.legend span:last-child:before{content:"///";background:var(--loss);color:white;line-height:10px;font-weight:bold;text-align:center}
+aside{padding:22px;border-radius:28px;background:#efebe0}
+aside h2{font-size:30px;margin:0 0 12px}
+article{border-radius:18px;border:1px solid var(--line);padding:20px;background:white;font-size:14px}
+article+article{margin-top:14px}
+h3{font-size:36px;margin:0}
+#order:not(:empty){display:block;margin-top:6px;font-size:21px;line-height:1.25;font-weight:600}
+article p{margin:6px 0}
+progress,input[type=range]{width:100%;accent-color:var(--ink);padding:0;margin:10px 0}
+progress{height:10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields input{display:block;width:100%;margin-top:4px}
+#status{border-radius:20px;background:#eaeae1;padding:4px 10px}
+#confirm{margin-top:14px}
+#result:not(:empty){background:var(--ink);color:white;padding:12px 16px;margin-top:12px;border-radius:10px;font-size:19px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#result[data-code="403"]{background:#813826}
+#result[data-code="409"]{background:#f8ebca;color:#513811;border-left:4px solid var(--gold)}
+#result small{color:inherit;font-size:15px;font-weight:500;margin-top:4px}
+.notice{color:#923e2d;font-size:14px}
+footer{border-top:1px solid var(--line);padding:20px 0}
+@media(min-width:801px) and (max-height:760px){
+aside{padding-block:12px;scroll-margin-top:40px}
+article{padding-block:12px}
+article+article{margin-top:10px}
+progress,input[type=range]{margin-block:6px}
+.fields{row-gap:6px}
+}
+@media(max-width:800px){
+.grid{grid-template-columns:100%;gap:32px}
+.art{display:none}
+.points{align-items:start;flex-direction:column}
+h1{font-size:42px}
+h2{font-size:34px}
+.hero{padding:36px 0 28px}
+main.grid{padding:38px 0}
+.strip{font-size:10px}
+header small{font-size:11px}
+select{display:block;margin:3px 0}
+button{font-size:14px;padding:0 12px}
+.stats{gap:18px}
+aside{padding:12px}
+article{padding:14px}
+h3{font-size:clamp(24px,7.8vw,36px)}
+}
+</style>
+<div class="strip">SYNTHETIC DEMO DATA - JALRAKSHAK FLAGS A LOSS, IT DOES NOT LOCATE IT</div>
+<header class="wrap">
+<div><div class="brand">JalRakshak</div><small>Know before the tank runs dry.</small></div>
+<div><label>Demo role<select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label><small>demo switch, not authentication</small></div>
+</header>
+<div class="hero"><div class="wrap grid">
+<div>
+<div class="eyebrow">WATER EARLY WARNING, HOSTEL TO TANKER</div>
+<h1>Know before<br>the tank <em>runs dry</em>.</h1>
+<p>Spot possible hidden loss in daily readings and see when to order a tanker before the next supply.</p>
+<div class="actions"><button id="sample">Load sample data　→</button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv"></div>
+<div id="notice" class="notice" role="status"></div>
+<div class="stats">
+<div><strong id="loss">—</strong><small>kL/day possible loss</small></div>
+<div><strong id="cost">—</strong><label>Rs/day at an assumed Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</label></div>
+</div></div>
+<svg class="art" viewBox="0 0 400 400" aria-hidden="true">
+<defs>
+<clipPath id="disk"><circle cx="200" cy="200" r="177"/></clipPath>
+<g id="tree" fill="#335541"><path d="M0 0Q-35 -25 0 -92Q35 -25 0 0"/><path stroke="#d3c69b" fill="none" d="M0 8V-65M0 -29l-9 -14M0 -42l7 -11"/></g>
+<g id="windows" fill="#334b38"><path d="M0 0h11v18H0zM24 0h11v18H24zM48 0h11v18H48zM72 0h11v18H72z"/></g>
+</defs>
+<circle cx="200" cy="200" r="198" fill="none" stroke="#c8963c"/>
+<g clip-path="url(#disk)">
+<path fill="#fff4d9" d="M0 0H400V400H0z"/>
+<circle cx="266" cy="129" r="65" fill="#edc574"/>
+<path fill="#cad3b5" d="M0 217Q85 139 194 214Q316 145 400 180V400H0"/>
+<path fill="#91a682" d="M0 232Q98 192 222 244Q347 170 400 223V400H0"/>
+<g stroke="#22392e" fill="none" stroke-width="2"><path d="M72 135q8 -4 14 4q2 -9 12 -10M103 107q7 -3 11 3q4 -8 11 -7M300 87q6 -3 11 4q4 -8 12 -7"/></g>
+<use href="#tree" x="325" y="278"/><use href="#tree" x="47" y="277"/>
+<path fill="#ebd3a0" d="M15 243h120v60H15zM227 222h86v80h-86z"/>
+<path stroke="#354634" stroke-width="7" d="M12 242h126M221 222h96"/>
+<use href="#windows" x="42" y="254"/><use href="#windows" x="229" y="235"/><use href="#windows" x="229" y="266"/>
+<g stroke="#22392e" fill="none">
+<path stroke-width="9" d="M152 172l-12 131M224 172l12 131M147 234h83M188 176v120"/>
+<path stroke-width="4" d="M151 182l78 52-88 60M225 182l-78 52 88 60"/>
+<path fill="#476849" stroke-width="4" d="M119 111Q188 61 257 111v49l-30 24h-78l-30-24z"/>
+<path fill="#22392e" d="M190 93Q248 92 257 111v49l-30 24h-43q47 -43 6 -91"/>
+<path stroke-width="6" d="M112 111h152M113 159h150"/>
+<path stroke="#efce84" stroke-width="2" d="M120 118h136M120 152h136"/>
+<path fill="#fff4d9" stroke="none" d="M188 122q-18 22 0 26q18 -4 0 -26"/>
+<path stroke-width="3" d="M239 101V77h-20v16M248 114v176m-10 -176v176"/>
+<path stroke-dasharray="2 7" stroke-width="10" d="M243 119v164"/>
+</g>
+<use href="#tree" x="97" y="313"/><use href="#tree" x="281" y="327"/>
+<path fill="#22392e" d="M0 318Q64 258 183 299Q310 257 400 295V400H0"/>
+<path fill="#71937b" d="M0 326Q103 296 238 318T400 316V400H0"/>
+<path stroke="#fae6b6" stroke-width="2" d="M73 332h97m10 0h38m12 11h89m-205 5h77m12 10h57m-115 5h36"/>
+</g></svg>
+</div></div>
+<div class="wrap points"><span>Flags, does not locate</span><span>Assumed tariff, editable</span><span>Synthetic demo data</span></div>
+<main class="wrap grid">
+<section>
+<h2>Usage vs <em>baseline</em>.</h2>
+<div class="legend"><span>Usage (kL)</span><span>Baseline</span><span>Flagged</span></div>
+<canvas id="chart" role="img" aria-label="Daily water usage"></canvas>
+<div id="summary" role="status">Load sample data or choose a CSV to see daily usage.</div>
+<small>Flags a loss, does not locate it.</small>
+</section>
+<aside><h2>Tank plan</h2>
+<article>
+<div aria-live="polite"><h3 id="decision">—</h3><b id="order"></b><p id="reason">Enter a tank level or load readings.</p><div id="offline" class="notice"></div></div>
+<progress id="gauge" max="100" aria-label="Tank level"></progress>
+<form id="plan">
+<label class="row" for="flow">Outflow <output id="rate"></output></label>
+<input id="flow" aria-label="Outflow in L/hr" type="range" name="outflow_l_per_hr" min="600" max="3000" step="10" value="2050">
+<div class="fields">
+<label>Level (%)<input id="level" name="level_pct" type="number" min="0" max="100" step="any" required></label>
+<label>Capacity (L)<input name="capacity_l" type="number" min="1" value="40000" required></label>
+<label>Supply in (h)<input name="hours_until_supply" type="number" min="0" step="any" value="10" required></label>
+<label>Tanker lead (h)<input name="tanker_lead_hours" type="number" min="0" step="any" value="3" required></label>
+</div></form>
+</article>
+<article><div class="row"><b id="ticket">No active ticket</b><span hidden id="status"></span></div>
+<button id="confirm" disabled>Confirm inspection</button><div role="status" id="result"></div></article>
+</aside></main>
+<footer class="wrap">Synthetic demo data · A person must inspect any possible hidden loss. Tank estimates assume steady outflow.</footer>
 <script>
-// Embedded synthetic series mirroring data/sample-readings.csv (demo fallback
-// for the chart only; alert numbers below match the Python logic output).
-const base=[42,42,42,42,42,38,36], readings=[];
-for(let i=0;i<35;i++){const d=new Date(2026,10,14+i);
- let u=base[(d.getDay()+6)%7]; if(i>=32)u*=1.18;
- readings.push({date:d.toISOString().slice(0,10),usage_kl:+u.toFixed(2)});}
-const c=document.getElementById('chart'),x=c.getContext('2d'),max=55;
-readings.forEach((r,i)=>{const h=r.usage_kl/max*210;
- x.fillStyle=i>=32?'#ff5a5a':'#18b7a5';
- x.fillRect(10+i*24,225-h,17,h);});
-document.getElementById('alertText').textContent=
- 'Usage 18.4% above baseline for 3 days — 7.74 kL/day extra '+
- '(≈₹581/day at an assumed ₹75/kL, manager-editable). Inspect now.';
-const API='http://127.0.0.1:3000'; let confirmed=false;
-document.getElementById('confirmBtn').onclick=async()=>{
- const role=document.getElementById('role').value,out=document.getElementById('confirmOut');
- try{const r=await fetch(API+'/confirm',{method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({ticket_id:'demo-ticket-1',role})});
-  out.textContent='API '+r.status+': '+(await r.text());
- }catch(e){ // honest offline mirror of policy.cedar, labelled as such
-  if(role!=='manager')out.textContent='Offline demo mirror: DENY — resident cannot confirm (policy.cedar). Start SAM local for the real check.';
-  else if(confirmed)out.textContent='Offline demo mirror: 409 already confirmed. Start SAM local + DynamoDB Local for the real conditional write.';
-  else{confirmed=true;out.textContent='Offline demo mirror: ticket confirmed once. Start SAM local for the real path.';}
- }};
-function tank(){const o=+document.getElementById('outflow').value;
- document.getElementById('outVal').textContent=o.toFixed(2);
- const hours=40000*0.32/(o*1000);
- const dec=hours<13?'ORDER TANKER':'MONITOR';
- document.getElementById('decision').textContent=dec;
- document.getElementById('reason').textContent=
-  hours.toFixed(1)+'h of water left vs next supply in 10h + 3h tanker lead.';}
-document.getElementById('outflow').oninput=tank; tank();
-</script></body></html>
+const $ = id => document.getElementById(id)
+const unavailable = "Can't reach the API. Start SAM local."
+const MOCK = 'MOCK · API unavailable. Showing saved sample results.'
+async function post(path, body, fixture) {
+  let response
+  try {
+    response = await fetch('http://127.0.0.1:3000/' + path, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body), signal:AbortSignal.timeout(6000)
+    })
+  } catch {
+    if (fixture) {
+      const saved = await fetch('../contract/fixtures/' + fixture + '.json')
+      if (saved.ok) return {data:await saved.json(), mock:true}
+    }
+    throw Error(unavailable)
+  }
+  const data = await response.json()
+  if (!response.ok && path !== 'confirm') throw Error(data.error || 'Request failed')
+  return {data, status:response.status}
+}
+
+// # shortcut: the readings format only needs simple date and numeric CSV fields.
+function parse(csv) {
+  const [header,...rows] = csv.trim().split(/\r?\n/).filter(line => line.trim())
+    .map(line => line.split(',').map(s => s.trim().replace(/^"|"$/g,'')))
+  const readings = rows.map(row => {
+    const date = row[header.indexOf('date')]
+    const usage = row[header.indexOf('usage_kl')]
+    if (!/^\d{4}-\d\d-\d\d$/.test(date) || !usage || !(+usage >= 0) || !isFinite(+usage))
+      throw Error('Check the date (YYYY-MM-DD) and usage_kl columns.')
+    return {date, usage_kl:+usage}
+  })
+  if (!readings.length) throw Error('CSV has no readings.')
+  return {readings, level:rows.at(-1)[header.indexOf('tank_level_pct')] || ''}
+}
+
+let days = []
+const chart = $('chart')
+const dateLabel = d => new Date(d.date+'T00:00:00Z').toLocaleDateString('en-GB',
+  {day:'numeric',month:'short',timeZone:'UTC'})
+function draw() {
+  const w = chart.clientWidth, h = chart.clientHeight, ratio = devicePixelRatio
+  chart.width = w*ratio
+  chart.height = h*ratio
+  const c = chart.getContext('2d')
+  c.scale(ratio,ratio)
+  c.font = '12px system-ui'
+  const top = days.reduce((max,d) => Math.max(max,d.usage_kl,d.expected_kl),0)
+  const step = (w-56)/days.length
+  const x = i => 36+(i+.5)*step
+  const y = v => h-34-v/(top || 1)*(h-74)
+  c.fillStyle = '#596359'
+  c.textAlign = 'right'
+  for (const value of new Set(days.length ? [0,top/2,top] : [0])) {
+    c.fillText(+value.toFixed(2),31,y(value)+4,30)
+    c.fillRect(36,y(value),w-46,.5)
+  }
+  c.textAlign = 'center'
+  const interval = Math.ceil(65/step)
+  days.forEach((d,i) => {
+    const mid = x(i), start = y(d.usage_kl), width = step*.76
+    c.fillStyle = d.flagged ? '#b5523b' : '#7a9b6b'
+    c.fillRect(mid-width/2,start,width,y(0)-start)
+    if (d.flagged) {
+      c.save()
+      c.beginPath()
+      c.rect(mid-width/2,start,width,y(0)-start)
+      c.clip()
+      c.strokeStyle = '#fff'
+      c.beginPath()
+      for (let a=start-width;a<h;a+=6) {
+        c.moveTo(mid-width/2,a+width)
+        c.lineTo(mid+width/2,a)
+      }
+      c.stroke()
+      c.restore()
+      c.fillStyle = '#943923'
+      c.fillText('!',mid,start-7)
+    }
+    c.fillStyle = '#596359'
+    if ((days.length-1-i)%interval === 0) c.fillText(dateLabel(d),Math.min(mid,w-23),h-10)
+  })
+  c.beginPath()
+  c.strokeStyle = '#22392e'
+  c.lineWidth = 2
+  days.forEach((d,i) => {
+    if (d.expected_kl == null) return
+    c.lineTo(x(i),y(d.expected_kl))
+    c.fillStyle = '#22392e'
+    c.fillRect(x(i)-1.5,y(d.expected_kl)-1.5,3,3)
+  })
+  c.stroke()
+}
+new ResizeObserver(draw).observe(chart)
+
+let source, dashboardVersion = 0, tariffTimer, ticket, pending = false, savedDashboard = false
+const confirmed = new Set()
+function showTicket(id, mock=false) {
+  if (ticket !== id) $('result').textContent = ''
+  ticket = id
+  savedDashboard = mock
+  $('ticket').textContent = id ? 'Ticket '+id : 'No active ticket'
+  $('status').hidden = !id
+  $('status').textContent = confirmed.has(id) ? 'Confirmed' : 'Open'
+  $('confirm').disabled = pending || !id || mock
+}
+function resetDashboard() {
+  days = []
+  draw()
+  $('loss').textContent = $('cost').textContent = '—'
+  $('summary').textContent = $('notice').textContent = ''
+  showTicket(null)
+}
+async function dashboard(version) {
+  if (!source || version !== dashboardVersion) return
+  const tariff = $('tariff').valueAsNumber
+  if (!$('tariff').checkValidity()) {
+    $('notice').textContent = 'Enter a non-negative assumed tariff.'
+    return
+  }
+  $('notice').textContent = 'Loading readings…'
+  try {
+    const {data,mock} = await post('dashboard',
+      {readings:source.readings, tariff_per_kl:tariff},
+      source.sample && tariff === 75 && 'dashboard')
+    if (version !== dashboardVersion) return
+    const alert = data.alerts[0]
+    days = data.days
+    draw()
+    $('notice').textContent = mock ? MOCK : alert ? '' : 'No alert for these readings.'
+    $('loss').textContent = alert?.excess_kl_per_day ?? '—'
+    $('cost').textContent = alert?.cost_per_day_inr ?? '—'
+    const flags = days.filter(d => d.flagged).map(dateLabel)
+    $('summary').textContent = (alert ? alert.excess_pct+'% above baseline. ' : 'No alert. ') +
+      (flags.length ? 'Flagged days: '+flags.join(', ') : 'No flagged days.')
+    showTicket(alert && 'JR-'+alert.alert_date, mock)
+  } catch (error) {
+    if (version !== dashboardVersion) return
+    resetDashboard()
+    $('notice').textContent = error.message
+  }
+}
+async function load(file) {
+  const version = ++dashboardVersion
+  source = null
+  resetDashboard()
+  $('notice').textContent = 'Reading CSV…'
+  try {
+    const csv = file ? await file.text() : await fetch('../data/sample-readings.csv').then(r => {
+      if (!r.ok) throw Error('Sample CSV unavailable.')
+      return r.text()
+    })
+    if (version !== dashboardVersion) return
+    source = {...parse(csv), sample:!file}
+    if (source.sample) plan.reset()
+    $('level').value = source.level
+    schedulePlan()
+    dashboard(version)
+  } catch (error) {
+    if (version === dashboardVersion) $('notice').textContent = error.message
+  }
+}
+$('sample').onclick = () => load()
+$('choose').onclick = () => $('file').click()
+$('file').onchange = e => {
+  if (e.target.files.length) load(e.target.files[0])
+  e.target.value = ''
+}
+$('tariff').oninput = () => {
+  if (!source) return
+  $('cost').textContent = '—'
+  clearTimeout(tariffTimer)
+  tariffTimer = setTimeout(dashboard,150,++dashboardVersion)
+}
+
+let planVersion = 0, timer
+const plan = $('plan')
+function schedulePlan() {
+  const version = ++planVersion
+  clearTimeout(timer)
+  $('rate').textContent = plan.elements.outflow_l_per_hr.value+' L/hr'
+  $('gauge').value = $('level').value
+  $('decision').textContent = '—'
+  $('offline').textContent = $('order').textContent = ''
+  if (!plan.checkValidity()) {
+    $('reason').textContent = 'Enter valid tank details or load readings.'
+    return
+  }
+  $('reason').textContent = 'Updating plan…'
+  timer = setTimeout(async () => {
+    const body = Object.fromEntries(new FormData(plan))
+    for (const key in body) body[key] = Number(body[key])
+    const {capacity_l,level_pct,outflow_l_per_hr,hours_until_supply,tanker_lead_hours} = body
+    const saved = capacity_l === 40000 && hours_until_supply === 10 && tanker_lead_hours === 3 &&
+      ({'32/2050':'order','32/900':'monitor','20/600':'restrict'})[level_pct+'/'+outflow_l_per_hr]
+    try {
+      const {data,mock} = await post('tank-plan',body,saved && 'tank-plan-'+saved)
+      if (version !== planVersion) return
+      $('offline').textContent = mock ? MOCK : ''
+      $('decision').textContent = data.decision.replace('_',' ')
+      $('reason').textContent = data.reason
+      if (data.decision === 'ORDER_TANKER')
+        $('order').textContent = data.order_within_hours === 0
+          ? 'Order now' : 'Order within '+data.order_within_hours.toFixed(1)+' h'
+    } catch (error) {
+      if (version === planVersion) $('reason').textContent = error.message
+    }
+  },150)
+}
+plan.oninput = schedulePlan
+plan.onsubmit = e => e.preventDefault()
+schedulePlan()
+
+$('role').onchange = () => $('result').textContent = ''
+$('confirm').onclick = async () => {
+  const id = ticket
+  pending = $('confirm').disabled = $('role').disabled = true
+  const result = $('result')
+  delete result.dataset.code
+  result.textContent = 'Confirming…'
+  try {
+    const {status,data} = await post('confirm',{ticket_id:id,role:$('role').value})
+    if (status === 200 || status === 409) confirmed.add(id)
+    if (ticket !== id) return
+    const message = {200:'Inspection confirmed',409:'Already confirmed',
+      403:'Only a manager can approve (policy: DENY)'}[status] || data.error || 'Confirmation failed'
+    result.dataset.code = status
+    result.textContent = message
+    const labels = [data.store && 'store: '+data.store, data.authz && 'authz: '+data.authz].filter(Boolean)
+    if (labels.length) {
+      const detail = document.createElement('small')
+      detail.textContent = labels.join(' · ')
+      result.append(detail)
+    }
+  } catch (error) {
+    if (ticket === id) $('result').textContent = error.message
+  } finally {
+    pending = $('role').disabled = false
+    showTicket(ticket, savedDashboard)
+    if (ticket === id) {
+      const panel = result.closest('aside')
+      const fits = panel.offsetHeight + document.querySelector('.strip').offsetHeight + 4 <= innerHeight
+      if (fits) panel.scrollIntoView({block:'start'})
+      else result.scrollIntoView({block:'nearest'})
+    }
+  }
+}
+</script>
+</html>
