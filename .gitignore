@@ -4,3 +4,4 @@ __pycache__/
 .dynamodb-local/
 .venv/
 
+dynamodb-local-metadata.json
