@@ -20,6 +20,8 @@ aws dynamodb create-table --endpoint-url http://localhost:8000 --table-name Aler
 python dev_server.py
 ```
 
+**One command instead of the three steps:** `powershell -ExecutionPolicy Bypass -File .\start-local.ps1` (stops any old DynamoDB Local on :8000, starts a fresh one in its own window, creates `Alerts`, runs `dev_server.py` here). Each run gives an empty table.
+
 The table is in-memory: restarting DynamoDB Local clears it (and the confirmed tickets).
 
 Tests: `python -m unittest discover -s tests -v`. API: `contract/API.md`.

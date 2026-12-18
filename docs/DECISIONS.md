@@ -9,3 +9,4 @@
 - `data_label` defaults to "Synthetic demo data", per `contract/API.md`.
 - 409 responses carry `store` only (as in the contract fixture), not `authz`.
 - Dev state (`.dynamodb-local/`) is git-ignored.
+- `start-local.ps1` starts everything: it kills any listener on :8000 first, so every run gives a clean empty `Alerts` table (first manager confirm is 200).
