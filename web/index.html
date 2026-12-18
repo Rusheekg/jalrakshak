@@ -6,6 +6,9 @@
 <style>
 :root{--ink:#22392e;--sage:#7a9b6b;--gold:#c8963c;--line:#d9d6cb;--loss:#b5523b;--serif:"Playfair Display",Georgia,serif}
 *{box-sizing:border-box}
+html{scroll-padding-top:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.strip,#summary{text-wrap:balance}
 body{margin:0;background:#f7f5f0;color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif}
 .strip{position:sticky;top:0;z-index:1;text-align:center;background:var(--ink);color:#f7f5f0;padding:9px;font-size:12px;letter-spacing:.09em}
 .wrap{width:min(1100px,100% - 48px);margin:auto}
@@ -34,6 +37,7 @@ em{color:#68885b}
 .stats{margin-top:21px;gap:36px;align-items:start}
 .stats strong{display:block;font-size:28px;font-weight:600}
 #tariff{width:65px;padding:3px}
+.rate-unit{white-space:nowrap}
 .art{width:100%;max-width:395px;justify-self:center}
 .hero:after{content:"";display:block;width:72px;border-bottom:1px solid var(--gold);margin:18px auto -14px}
 .points{padding:26px 0;font-weight:600;border-bottom:1px solid var(--line)}
@@ -67,13 +71,14 @@ progress{height:10px}
 .notice{color:#923e2d;font-size:14px}
 footer{border-top:1px solid var(--line);padding:20px 0}
 @media(min-width:801px) and (max-height:760px){
-aside{padding-block:12px;scroll-margin-top:40px}
+aside{padding-block:12px}
 article{padding-block:12px}
 article+article{margin-top:10px}
 progress,input[type=range]{margin-block:6px}
 .fields{row-gap:6px}
 }
 @media(max-width:800px){
+html{scroll-padding-top:58px}
 .grid{grid-template-columns:100%;gap:32px}
 .art{display:none}
 .points{align-items:start;flex-direction:column}
@@ -85,7 +90,8 @@ main.grid{padding:38px 0}
 header small{font-size:11px}
 select{display:block;margin:3px 0}
 button{font-size:14px;padding:0 12px}
-.stats{gap:18px}
+.stats{gap:18px;display:grid;grid-template-columns:2fr 3fr}
+.actions{flex-wrap:wrap}
 aside{padding:12px}
 article{padding:14px}
 h3{font-size:clamp(24px,7.8vw,36px)}
@@ -101,11 +107,11 @@ h3{font-size:clamp(24px,7.8vw,36px)}
 <div class="eyebrow">WATER EARLY WARNING, HOSTEL TO TANKER</div>
 <h1>Know before<br>the tank <em>runs dry</em>.</h1>
 <p>Spot possible hidden loss in daily readings and see when to order a tanker before the next supply.</p>
-<div class="actions"><button id="sample">Load sample data　→</button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv"></div>
+<div class="actions"><button id="sample">Load sample data<span aria-hidden="true">　→</span></button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv" aria-labelledby="choose"></div>
 <div id="notice" class="notice" role="status"></div>
 <div class="stats">
 <div><strong id="loss">—</strong><small>kL/day possible loss</small></div>
-<div><strong id="cost">—</strong><label>Rs/day at an assumed Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</label></div>
+<div><strong id="cost">—</strong><label>Rs/day at an assumed <span class="rate-unit">Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</span></label></div>
 </div></div>
 <svg class="art" viewBox="0 0 400 400" aria-hidden="true">
 <defs>
@@ -155,7 +161,7 @@ h3{font-size:clamp(24px,7.8vw,36px)}
 <div aria-live="polite"><h3 id="decision">—</h3><b id="order"></b><p id="reason">Enter a tank level or load readings.</p><div id="offline" class="notice"></div></div>
 <progress id="gauge" max="100" aria-label="Tank level"></progress>
 <form id="plan">
-<label class="row" for="flow">Outflow <output id="rate"></output></label>
+<div class="row"><label for="flow">Outflow</label><small id="rate"></small></div>
 <input id="flow" aria-label="Outflow in L/hr" type="range" name="outflow_l_per_hr" min="600" max="3000" step="10" value="2050">
 <div class="fields">
 <label>Level (%)<input id="level" name="level_pct" type="number" min="0" max="100" step="any" required></label>
@@ -351,6 +357,7 @@ function schedulePlan() {
   const version = ++planVersion
   clearTimeout(timer)
   $('rate').textContent = plan.elements.outflow_l_per_hr.value+' L/hr'
+  $('flow').setAttribute('aria-valuetext', $('rate').textContent)
   $('gauge').value = $('level').value
   $('decision').textContent = '—'
   $('offline').textContent = $('order').textContent = ''
