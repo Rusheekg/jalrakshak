@@ -313,6 +313,7 @@ async function load(file) {
     if (version !== dashboardVersion) return
     source = {...parse(csv), sample:!file}
     $('level').value = source.level
+    if (source.sample) $('flow').value = $('flow').defaultValue
     schedulePlan()
     dashboard(version)
   } catch (error) {
@@ -359,7 +360,7 @@ function schedulePlan() {
       $('decision').textContent = data.decision.replace('_',' ')
       $('reason').textContent = data.reason
       if (data.decision === 'ORDER_TANKER')
-        $('order').textContent = 'Order within '+data.order_within_hours+' h'
+        $('order').textContent = 'Order within '+data.order_within_hours.toFixed(1)+' h'
     } catch (error) {
       if (version === planVersion) $('reason').textContent = error.message
     }
