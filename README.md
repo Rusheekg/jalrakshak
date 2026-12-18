@@ -24,6 +24,33 @@ The table is in-memory: restarting DynamoDB Local clears it (and the confirmed t
 
 Tests: `python -m unittest discover -s tests -v`. API: `contract/API.md`.
 
+## Terminal beat (copy-paste, PowerShell, repo root)
+
+Needs DynamoDB Local on :8000, the `Alerts` table, and `python dev_server.py` running (see above). Use `curl.exe`, not the `curl` alias. DynamoDB Local is in-memory, so restart it to reset the ticket before a retake.
+
+```powershell
+# 1. Readings from the synthetic CSV -> alert (expect 2026-12-18, 7.74 kL/day, Rs 581/day at the assumed Rs 75/kL)
+$r = Import-Csv data/sample-readings.csv | ForEach-Object { @{date=$_.date; usage_kl=[double]$_.usage_kl} }
+@{readings=@($r); tariff_per_kl=75} | ConvertTo-Json -Depth 4 | Set-Content $env:TEMP\dash.json
+curl.exe -s -X POST http://127.0.0.1:3000/dashboard -d "@$env:TEMP\dash.json" | python -c "import sys,json; d=json.load(sys.stdin); a=d['alerts'][0]; print(d['data_label'], a['alert_date'], a['excess_kl_per_day'], a['cost_per_day_inr'])"
+
+# 2. Tank plan (expect ORDER_TANKER)
+curl.exe -s -X POST http://127.0.0.1:3000/tank-plan -d '{\"capacity_l\":40000,\"level_pct\":32,\"outflow_l_per_hr\":2050,\"hours_until_supply\":10,\"tanker_lead_hours\":3}'
+
+# 3. Resident confirm -> 403, authz "cedar"
+curl.exe -s -i -X POST http://127.0.0.1:3000/confirm -d '{\"ticket_id\":\"JR-2026-12-18\",\"role\":\"resident\"}'
+
+# 4. Manager confirm -> 200 (store "dynamodb", authz "cedar"); run it again -> 409
+curl.exe -s -i -X POST http://127.0.0.1:3000/confirm -d '{\"ticket_id\":\"JR-2026-12-18\",\"role\":\"manager\"}'
+curl.exe -s -i -X POST http://127.0.0.1:3000/confirm -d '{\"ticket_id\":\"JR-2026-12-18\",\"role\":\"manager\"}'
+
+# 5. The item in DynamoDB Local, and the policy that decided
+aws dynamodb scan --endpoint-url http://localhost:8000 --table-name Alerts
+Get-Content policy.cedar
+```
+
+If a `store` shows `memory-fallback` or an `authz` shows `mirror`, say so on camera; do not call it DynamoDB or Cedar.
+
 ## Honesty labels
 Every `/confirm` response carries `store` (`dynamodb` or `memory-fallback`) and `authz` (`cedar` = `policy.cedar` evaluated by cedarpy; `mirror` = plain role check, only if cedarpy is missing). The UI shows both.
 
