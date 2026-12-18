@@ -4,23 +4,43 @@ Routes: POST /dashboard {readings, tariff_per_kl}
         POST /tank-plan {capacity_l, level_pct, outflow_l_per_hr, hours_until_supply}
         POST /confirm   {ticket_id, role}   -> 200 once, 409 on second confirm,
                                                 403 for resident (Cedar policy)
-Ticket state: DynamoDB (Local in dev) conditional write when ALERTS_TABLE is
-set; in-memory fallback otherwise, labelled in the response so the demo never
-claims persistence it did not use.
+        OPTIONS any     -> 204 (CORS preflight)
+Ticket state: DynamoDB conditional write when ALERTS_TABLE is set; in-memory
+fallback otherwise, labelled in the response (`store`) so the demo never claims
+persistence it did not use. Authorisation is evaluated by Cedar (cedarpy);
+`authz` says "cedar", or "mirror" if cedarpy cannot be imported.
 # shortcut: readings arrive in the request; persist them when multi-building arrives.
 """
 import json, os
-from logic import detect_alerts, tank_plan
+from pathlib import Path
+from logic import detect_alerts, daily_series, tank_plan
 
 _confirmed = set()  # fallback only; DynamoDB conditional write is the real path
+_HERE = Path(__file__).resolve().parent
+# policy.cedar lives at the repo root locally; sam build copies it next to the handler.
+_POLICY = next((p for p in (_HERE / "policy.cedar", _HERE.parent / "policy.cedar") if p.exists()), None)
+CORS = {"Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Allow-Methods": "POST,OPTIONS"}
+
+
+def _authorize(role):
+    """Return (allowed, label). Real Cedar evaluation; label is honest."""
+    try:
+        import cedarpy
+        res = cedarpy.is_authorized(
+            {"principal": f'Role::"{role}"', "action": 'Action::"confirmTicket"',
+             "resource": 'Ticket::"any"', "context": {}},
+            _POLICY.read_text(), [])
+        return res.allowed, "cedar"
+    except (ImportError, AttributeError):  # no cedarpy or no policy file
+        return role == "manager", "mirror"
 
 
 def _confirm(ticket_id, role):
-    # Mirrors policy.cedar: only manager may confirm. Wire real Cedar
-    # evaluation at Gate 1 and keep this as the enforcement point;
-    # do not claim Cedar in the demo until the terminal shows it deciding.
-    if role != "manager":
-        return 403, {"error": "DENY: resident cannot confirm tickets (policy.cedar)"}
+    allowed, authz = _authorize(role)
+    if not allowed:
+        return 403, {"error": f"DENY: {role} cannot confirm tickets", "authz": authz}
     table = os.environ.get("ALERTS_TABLE")
     if table:
         import boto3
@@ -35,21 +55,27 @@ def _confirm(ticket_id, role):
             if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
                 return 409, {"error": "already confirmed", "store": "dynamodb"}
             raise
-        return 200, {"ticket_id": ticket_id, "status": "CONFIRMED", "store": "dynamodb"}
+        return 200, {"ticket_id": ticket_id, "status": "CONFIRMED",
+                     "store": "dynamodb", "authz": authz}
     if ticket_id in _confirmed:
         return 409, {"error": "already confirmed", "store": "memory-fallback"}
     _confirmed.add(ticket_id)
-    return 200, {"ticket_id": ticket_id, "status": "CONFIRMED", "store": "memory-fallback"}
+    return 200, {"ticket_id": ticket_id, "status": "CONFIRMED",
+                 "store": "memory-fallback", "authz": authz}
 
 
 def lambda_handler(event, _context=None):
+    if event.get("httpMethod") == "OPTIONS":
+        return {"statusCode": 204, "headers": CORS, "body": ""}
     path = event.get("path") or event.get("rawPath", "/")
-    body = json.loads(event.get("body") or "{}")
     try:
+        body = json.loads(event.get("body") or "{}")
         if path.endswith("/dashboard"):
-            status, payload = 200, {"alerts": detect_alerts(
-                body["readings"], body.get("tariff_per_kl", 75.0)),
-                "data_label": body.get("data_label", "manager readings")}
+            readings, tariff = body["readings"], body.get("tariff_per_kl", 75.0)
+            status, payload = 200, {
+                "data_label": body.get("data_label", "Synthetic demo data"),
+                "alerts": detect_alerts(readings, tariff),
+                "days": daily_series(readings)}
         elif path.endswith("/tank-plan"):
             status, payload = 200, tank_plan(
                 body["capacity_l"], body["level_pct"], body["outflow_l_per_hr"],
@@ -58,9 +84,7 @@ def lambda_handler(event, _context=None):
             status, payload = _confirm(body["ticket_id"], body.get("role", "resident"))
         else:
             status, payload = 404, {"error": f"no route {path}"}
-    except (KeyError, ValueError) as e:
+    except (KeyError, ValueError, TypeError) as e:
         status, payload = 400, {"error": str(e)}
-    return {"statusCode": status,
-            "headers": {"Content-Type": "application/json",
-                        "Access-Control-Allow-Origin": "*"},
+    return {"statusCode": status, "headers": {"Content-Type": "application/json", **CORS},
             "body": json.dumps(payload)}

@@ -32,6 +32,24 @@ def expected_usage_kl(history, target_date):
     return median([r["usage_kl"] for r in prior][-14:])
 
 
+def daily_series(readings):
+    """One row per reading for the chart. `flagged` uses the same per-day test
+    as detect_alerts (excess > 15% of expected and > 0.5 kL)."""
+    rows = sorted(readings, key=lambda r: _as_date(r["date"]))
+    out = []
+    for i, row in enumerate(rows):
+        expected = expected_usage_kl(rows[:i], row["date"])
+        if expected is None or expected <= 0:
+            out.append({"date": str(_as_date(row["date"])), "usage_kl": round(row["usage_kl"], 2),
+                        "expected_kl": None, "excess_kl": None, "flagged": False})
+            continue
+        excess = row["usage_kl"] - expected
+        out.append({"date": str(_as_date(row["date"])), "usage_kl": round(row["usage_kl"], 2),
+                    "expected_kl": round(expected, 2), "excess_kl": round(excess, 2),
+                    "flagged": excess > 0.15 * expected and excess > 0.5})
+    return out
+
+
 def detect_alerts(readings, tariff_per_kl=75.0):
     """Flag persistent unexplained excess.
 

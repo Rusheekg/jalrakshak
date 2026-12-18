@@ -16,6 +16,7 @@ python3 data/generate_sample_data.py
 Pass = 3 tests OK (no-alert month · leak alerts day 3 · tank decision flips).
 
 ## 2. AWS gate (the risky one — one laptop, tonight)
+> Superseded on this machine: no Docker. Use `README.md` (DynamoDB Local jar + `dev_server.py`). The Docker/SAM commands below were not run.
 ```bash
 docker run -d --name dynamodb-local -p 8000:8000 amazon/dynamodb-local
 aws dynamodb create-table --endpoint-url http://localhost:8000 \

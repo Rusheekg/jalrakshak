@@ -3,6 +3,11 @@ Transform: AWS::Serverless-2016-10-31
 Description: JalRakshak - one function, one API, one table (local AWS open-source route)
 
 Globals:
+  Api:
+    Cors:
+      AllowOrigin: "'*'"
+      AllowHeaders: "'Content-Type'"
+      AllowMethods: "'POST,OPTIONS'"
   Function:
     Runtime: python3.12
     Timeout: 10
@@ -15,8 +20,8 @@ Resources:
       Handler: handler.lambda_handler
       Environment:
         Variables:
-          ALERTS_TABLE: !Ref AlertsTable
-          # Local dev: http://host.docker.internal:8000 (DynamoDB Local).
+          ALERTS_TABLE: Alerts
+          # Local dev value comes from env.local.json (sam local start-api --env-vars).
           # Empty in real AWS so boto3 uses the regional endpoint.
           DYNAMODB_ENDPOINT: ""
       Policies:
@@ -36,6 +41,7 @@ Resources:
   AlertsTable:
     Type: AWS::DynamoDB::Table
     Properties:
+      TableName: Alerts
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - { AttributeName: ticket_id, AttributeType: S }
