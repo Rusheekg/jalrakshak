@@ -251,6 +251,23 @@ th,td{padding:10px 3px;font-size:13px}
 [data-view=planning] .metrics{gap:10px}
 [data-view=planning] .metrics b{font-size:16px}
 }
+[data-view=tickets] .grid section{padding:24px}
+[data-view=tickets] #ticket{margin-top:10px;color:#515862;font-weight:500}
+#details{display:flex;gap:32px;margin:22px 0}
+dt,#attempts time{font-size:14px;color:#515862}
+dd{font-size:20px;font-weight:700;margin:4px 0}
+[data-view=tickets] .panel{padding:18px;margin-block:16px 0}
+#noAttempts{margin-top:12px}
+#attempts{list-style:none;margin:0;padding:0}
+#attempts li{display:flex;align-items:center;gap:16px;border-top:var(--edge);margin-top:14px;padding-top:14px}
+#attempts b{margin-left:auto}
+@media(max-width:600px){
+[data-view=tickets] .grid section{padding:16px}
+#details{display:grid;gap:10px}
+#details div{display:flex;justify-content:space-between}
+dd{font-size:15px;margin:0}
+#attempts li{flex-wrap:wrap;gap:6px;font-size:13px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -344,10 +361,21 @@ th,td{padding:10px 3px;font-size:13px}
 <p class="muted">Tank estimates assume steady outflow.</p>
 </form></section>
 <section id="inspection" data-views="dashboard tickets"><div class="row"><h2><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection ticket</h2><span class="tag" hidden id="status"></span></div>
+<div id="ticket"></div>
+<div data-views="tickets"><dl id="details" hidden>
+<div><dt>Alert date</dt><dd id="alertDate"></dd></div>
+<div><dt>Consecutive days</dt><dd id="alertDays"></dd></div>
+<div><dt>Excess usage</dt><dd id="alertLoss"></dd></div>
+</dl></div>
 <div class="panel"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b id="abnormal">No alert</b><p id="check" hidden>Check for possible water loss (for example a pipe leak or stuck float valve).</p></div>
 <button class="group" id="confirm" data-views="tickets" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-<div id="ticket"></div><div role="status" id="result"></div>
+<div role="status" id="result"></div>
 <a class="open group" data-views="dashboard" href="#tickets">Open inspection tickets <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></section>
+<section id="session" data-views="tickets">
+<h2>This session</h2>
+<p class="muted" id="noAttempts">No confirmation attempts yet.</p>
+<ol id="attempts"></ol>
+</section>
 </div>
 <section class="table-wrap" data-views="usage" tabindex="0" aria-label="Daily readings">
 <table>
@@ -426,7 +454,11 @@ function route() {
   document.body.dataset.view = view
   document.title = titles.get(view)+' - JalRakshak'
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === '#'+view) link.setAttribute('aria-current','page')
+    if (link.hash === '#'+view) {
+      link.setAttribute('aria-current','page')
+      if (link.parentElement.scrollWidth > link.parentElement.clientWidth)
+        link.scrollIntoView({inline:'nearest',block:'nearest',behavior:'instant'})
+    }
     else link.removeAttribute('aria-current')
   }
   for (const block of document.querySelectorAll('[data-views]'))
@@ -599,7 +631,7 @@ function showTicket(id, mock=false) {
   $('status').textContent = confirmed.has(id) ? 'Confirmed' : 'Open'
   $('badge').hidden = !id || confirmed.has(id)
   $('badge').textContent = $('badge').hidden ? '' : '1'
-  $('check').hidden = !id
+  $('details').hidden = $('check').hidden = !id
   if (!id) $('abnormal').textContent = 'No alert'
   $('confirm').disabled = pending || !id || mock
 }
@@ -620,6 +652,11 @@ function overview(alert) {
   let count = 0
   while (days.at(-1-count)?.flagged) count++
   $('streak').textContent = alert ? count+(count===1?' day':' days') : '—'
+  if (alert) {
+    $('alertDate').textContent = alert.alert_date
+    $('alertDays').textContent = alert.days.length
+    $('alertLoss').textContent = alert.excess_kl_per_day+' kL/day'
+  }
   if (alert) $('abnormal').textContent = 'Abnormal usage ('+alert.days.length+' consecutive days)'
 }
 function resetDashboard() {
@@ -753,12 +790,23 @@ $('role').onchange = () => {
 }
 $('confirm').onclick = async () => {
   const id = ticket, started = viewVersion
+  const item = document.createElement('li')
+  const time = document.createElement('time')
+  const now = new Date()
+  time.dateTime = now.toISOString()
+  time.textContent = now.toLocaleTimeString()
+  const outcome = document.createElement('b')
+  outcome.textContent = 'Confirming…'
+  item.append(time, $('role').selectedOptions[0].text, outcome)
+  $('noAttempts').hidden = true
+  $('attempts').append(item)
   pending = $('confirm').disabled = $('role').disabled = true
   const result = $('result')
   delete result.dataset.code
   result.textContent = 'Confirming…'
   try {
     const {status,data} = await post('confirm',{ticket_id:id,role:$('role').value})
+    outcome.textContent = {200:'Confirmed',409:'Already confirmed',403:'Denied'}[status] || 'Failed'
     if (status === 200 || status === 409) confirmed.add(id)
     if (ticket !== id || started !== viewVersion) return
     const message = {200:'Inspection confirmed',409:'Already confirmed',
@@ -772,6 +820,7 @@ $('confirm').onclick = async () => {
       result.append(detail)
     }
   } catch (error) {
+    outcome.textContent = 'Failed'
     if (ticket === id && started === viewVersion) $('result').textContent = error.message
   } finally {
     pending = $('role').disabled = false
