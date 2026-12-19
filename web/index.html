@@ -212,6 +212,22 @@ nav a{gap:6px}
 .legend{flex-wrap:wrap;gap:5px 10px}
 .strip{font-size:11px}
 }
+[data-view=usage] canvas{height:420px}
+.table-wrap{overflow-x:auto;margin-top:var(--gap)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}
+caption{text-align:left;font-weight:700;font-size:20px;padding-bottom:14px}
+th,td{padding:12px;border-bottom:var(--edge)}
+thead{background:#f0f5fc;color:#354357;font-size:14px}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}
+tbody th{font-weight:500}
+.flag{display:inline-flex;align-items:center;gap:6px;color:#9a302c;font-weight:600}
+.flag .i{width:17px;height:17px}
+@media(max-width:600px){
+[data-view=usage] canvas{height:300px}
+.table-wrap{padding-inline:8px}
+th,td{padding:10px 3px;font-size:13px}
+.flag{gap:2px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -308,6 +324,13 @@ nav a{gap:6px}
 <div id="ticket"></div><div role="status" id="result"></div>
 <a class="open group" data-views="dashboard" href="#tickets">Open inspection tickets <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></section>
 </div>
+<section class="table-wrap" data-views="usage" tabindex="0" aria-label="Daily readings">
+<table>
+<caption>Daily readings</caption>
+<thead><tr><th scope="col">Date</th><th scope="col">Usage (kL)</th><th scope="col">Expected (kL)</th><th scope="col">Excess (kL)</th><th scope="col">Flagged</th></tr></thead>
+<tbody id="readings"></tbody>
+</table>
+</section>
 <footer>Synthetic demo data · A person must inspect any possible hidden loss. Tank estimates assume steady outflow.</footer>
 </div></main>
 <script>
@@ -401,6 +424,27 @@ const dateLabel = d => new Date(d.date+'T00:00:00Z').toLocaleDateString('en-GB',
   {day:'numeric',month:'short',timeZone:'UTC'})
 let range = 30, points = [], selected = -1
 const tip = $('tip')
+function renderRows(series) {
+  const rows = $('readings')
+  rows.replaceChildren()
+  if (!series.length) {
+    const cell = rows.insertRow().insertCell()
+    cell.colSpan = 5
+    cell.textContent = 'No readings loaded.'
+  }
+  for (const day of series.slice().reverse()) {
+    const row = rows.insertRow()
+    const date = document.createElement('th')
+    date.scope = 'row'
+    date.textContent = day.date
+    row.append(date)
+    for (const value of [day.usage_kl, day.expected_kl, day.excess_kl])
+      row.insertCell().textContent = value ?? '—'
+    row.insertCell().innerHTML = day.flagged
+      ? '<span class="flag"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Yes</span>'
+      : '<span class="group" style="justify-content:end"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>No</span>'
+  }
+}
 function draw() {
   if (!chart.clientWidth) return
   const w = chart.clientWidth, h = chart.clientHeight, ratio = devicePixelRatio
@@ -415,6 +459,7 @@ function draw() {
   selected = -1
   chart.tabIndex = days.length ? 0 : -1
   const series = days.slice(-range)
+  if (view === 'usage') renderRows(series)
   points = []
   if (!series.length) {
     c.fillText('Load readings to see the trend',w/2,h/2)
