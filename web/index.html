@@ -278,6 +278,8 @@ dd{font-size:15px;margin:0}
 #plan:has(#flow[hidden]) .fields{margin-block:20px;row-gap:22px}
 .fields .value{display:block;margin-top:6px;font-size:20px;font-weight:700;color:#111}
 #managerOnly{margin-top:16px}
+#tryConfirm{padding:6px 0;border:0;border-radius:4px;white-space:normal;text-align:left;font-size:13px;font-weight:500;color:#1057b9;text-decoration:underline;text-underline-offset:3px}
+#tryConfirm:enabled:hover{color:#092f68}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -381,7 +383,8 @@ dd{font-size:15px;margin:0}
 </dl></div>
 <div class="panel"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b id="abnormal">No alert</b><p id="check" hidden>Check for possible water loss (for example a pipe leak or stuck float valve).</p></div>
 <button class="group" id="confirm" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-<div id="managerOnly" hidden><p>Only a manager can confirm an inspection.</p></div>
+<div id="managerOnly" hidden><p>Only a manager can confirm an inspection.</p>
+<button id="tryConfirm" disabled>Try to confirm anyway (demo of the server policy check)</button></div>
 <div role="status" id="result"></div>
 <a class="open group" data-views="dashboard" href="#tickets">Open inspection tickets <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></section>
 <section id="session" data-views="tickets">
@@ -667,7 +670,9 @@ function showTicket(id, mock=false) {
   $('badge').textContent = $('badge').hidden ? '' : '1'
   $('details').hidden = $('check').hidden = !id
   if (!id) $('abnormal').textContent = 'No alert'
-  $('confirm').disabled = !can('confirmTicket') || pending || !id || mock
+  const unavailable = pending || !id || mock
+  $('confirm').disabled = unavailable || !can('confirmTicket')
+  $('tryConfirm').disabled = unavailable || can('confirmTicket')
 }
 function overview(alert) {
   const last = days.at(-1)
@@ -835,7 +840,8 @@ $('role').onchange = () => {
   showTicket(ticket, savedDashboard)
   $('roleStatus').textContent = 'Now viewing as '+$('role').selectedOptions[0].text
 }
-$('confirm').onclick = async () => {
+$('confirm').onclick = $('tryConfirm').onclick = async event => {
+  const trigger = event.currentTarget
   const id = ticket, started = viewVersion
   const item = document.createElement('li')
   const time = document.createElement('time')
@@ -847,7 +853,7 @@ $('confirm').onclick = async () => {
   item.append(time, $('role').selectedOptions[0].text, outcome)
   $('noAttempts').hidden = true
   $('attempts').append(item)
-  pending = $('confirm').disabled = $('role').disabled = true
+  pending = $('confirm').disabled = $('tryConfirm').disabled = $('role').disabled = true
   const result = $('result')
   delete result.dataset.code
   result.textContent = 'Confirming…'
@@ -873,6 +879,7 @@ $('confirm').onclick = async () => {
     pending = $('role').disabled = false
     showTicket(ticket, savedDashboard)
     if (ticket === id && started === viewVersion) {
+      if (document.activeElement === document.body) trigger.focus({preventScroll:true})
       result.scrollIntoView({block:'nearest'})
     }
   }
