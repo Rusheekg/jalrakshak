@@ -297,6 +297,16 @@ dd{font-size:15px;margin:0}
  #portfolio button{display:flex;justify-content:space-between;align-items:center;gap:6px}
  #portfolio span{margin:0;text-align:right;max-width:55%}
 }
+
+header{position:relative}
+header label{margin-left:auto}
+#bell{position:relative;padding:8px;display:flex}
+#unread:not(:empty){position:absolute;right:-5px;top:-5px;background:var(--blue);color:white;border-radius:20px;padding:1px 5px;font-size:12px}
+#inbox{position:absolute;right:0;top:100%;width:min(410px,100%);max-height:65vh;overflow:auto;background:white;padding:16px;border:var(--edge);border-radius:16px;box-shadow:0 12px 36px #172a4933;z-index:10;font-size:14px;text-align:left}
+#events{padding:0;list-style:none}
+#events li{border-top:var(--edge);padding:10px 0}
+#events small{display:block;margin-top:4px}
+@media(max-width:760px){header.row{height:auto;flex-wrap:wrap}header label.group{order:2;width:100%;justify-content:space-between}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -334,7 +344,12 @@ dd{font-size:15px;margin:0}
 <div class="strip">SYNTHETIC DEMO DATA - JALRAKSHAK FLAGS A LOSS, IT DOES NOT LOCATE IT</div>
 <div class="wrap">
 <header class="row"><div class="group"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><select aria-label="Building" id="building"><option value="A">Hostel Block A</option><option value="B">Hostel Block B</option><option value="C">Apartments Tower C</option></select></div>
-<label class="group"><small>Demo role (demo switch, not authentication)</small><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label></header>
+<label class="group"><small>Demo role (demo switch, not authentication)</small><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label>
+<div id="notifications">
+<button id="bell" aria-expanded="false" aria-controls="inbox"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3ZM9 20q3 4 6 0"/></svg><span id="unread"></span></button>
+<div id="inbox" hidden><div class="row"><h2>Notifications</h2><button id="read">Mark all read</button></div>
+<ul id="events"></ul><small>In-app list only. No SMS or email is sent.</small></div>
+</div></header>
 <div id="roleStatus" role="status" aria-live="polite"></div>
 <div class="intro row"><div><h1 id="heading" tabindex="-1"></h1><p id="subtitle"></p></div>
 <div class="actions group"><span class="chip" id="dateChip" hidden><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><time id="date"></time></span>
@@ -730,6 +745,47 @@ const buildings = [...$('building').options].map((option,i) => ({
   tariff:$('tariff').defaultValue, attempts:[], version:0
 }))
 let current = buildings[0]
+const events = new Map()
+function notify(key,message,date) {
+  if (events.has(key)) return
+  events.set(key,{message,date,read:false})
+  renderInbox()
+}
+function renderInbox() {
+  const list = [...events.values()].reverse()
+  const count = list.filter(e => !e.read).length
+  $('unread').textContent = count || ''
+  $('bell').setAttribute('aria-label',count ? 'Notifications, '+count+' unread' : 'Notifications')
+  $('events').replaceChildren(...list.map(e => {
+    const item = document.createElement('li')
+    const stamp = document.createElement('small')
+    stamp.textContent = e.date
+    item.append(e.message,stamp)
+    return item
+  }))
+  if (!list.length) $('events').textContent = 'No notifications'
+}
+function toggleInbox(open) {
+  $('inbox').hidden = !open
+  $('bell').setAttribute('aria-expanded',open)
+  if (open) $('read').focus()
+}
+$('bell').onclick = () => toggleInbox($('inbox').hidden)
+$('read').onclick = () => {
+  for (const event of events.values()) event.read = true
+  renderInbox()
+}
+document.addEventListener('keydown',e => {
+  if (e.key === 'Escape' && !$('inbox').hidden) {
+    toggleInbox(false)
+    $('bell').focus()
+  }
+})
+for (const type of ['click','focusin']) document.addEventListener(type,e => {
+  if (!$('notifications').contains(e.target)) toggleInbox(false)
+})
+renderInbox()
+
 function portfolio() {
   for (const b of buildings) {
     if (!b.version) continue
@@ -810,6 +866,8 @@ async function refresh(b, file, reuse=false) {
       {readings:b.source.readings, tariff_per_kl:+b.tariff},
       b.key==='A' && b.source.sample && +b.tariff===75 && 'dashboard')
     if (version !== b.version) return
+    if (!mock) for (const a of data.alerts)
+      notify(b.key+a.alert_date,'Possible hidden loss flagged on '+a.alert_date+' ('+b.name+')',a.alert_date)
     b.data = data
     b.mock = mock
     b.notice = mock ? MOCK : data.alerts.length ? '' : 'No alert for these readings.'
@@ -847,6 +905,7 @@ for (const field of plan.querySelectorAll('.fields input')) {
   field.after(value)
 }
 function schedulePlan() {
+  const clicked = new Date().toLocaleString()
   const version = ++planVersion
   clearTimeout(timer)
   for (const field of plan.querySelectorAll('.fields input'))
@@ -888,6 +947,10 @@ function schedulePlan() {
       $('riskIcon').setAttribute('href',data.decision==='MONITOR'?'#i-check':'#i-warn')
       $('riskText').textContent = {ORDER_TANKER:'At risk',RESTRICT:'Caution',MONITOR:'OK'}[data.decision]
       $('decision').textContent = data.decision.replace('_',' ')
+      if (!mock && current.lastDecision !== data.decision) {
+        current.lastDecision = data.decision
+        notify(Symbol(),'Tank plan says '+$('decision').textContent+' ('+current.name+')',clicked)
+      }
       $('reason').textContent = data.reason
       if (data.decision === 'ORDER_TANKER')
         $('order').textContent = data.order_within_hours === 0
@@ -931,6 +994,8 @@ $('confirm').onclick = $('tryConfirm').onclick = async event => {
   try {
     const {status,data} = await post('confirm',{ticket_id:id,role:$('role').value})
     outcome.textContent = {200:'Confirmed',409:'Already confirmed',403:'Denied'}[status] || 'Failed'
+    if (status === 200) notify(id,'Ticket '+id+' confirmed',now.toLocaleString())
+    if (status === 403) notify(Symbol(),'Confirm attempt denied ('+id+')',now.toLocaleString())
     if (status === 200 || status === 409) confirmed.add(id)
     if (ticket !== id || started !== viewVersion) return
     const message = {200:'Inspection confirmed',409:'Already confirmed',
