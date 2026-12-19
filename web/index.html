@@ -280,6 +280,23 @@ dd{font-size:15px;margin:0}
 #managerOnly{margin-top:16px}
 #tryConfirm{padding:6px 0;border:0;border-radius:4px;white-space:normal;text-align:left;font-size:13px;font-weight:500;color:#1057b9;text-decoration:underline;text-underline-offset:3px}
 #tryConfirm:enabled:hover{color:#092f68}
+
+#portfolio{display:flex;gap:10px;align-items:center;margin-bottom:var(--gap);font-size:13px}
+#portfolio:has(b:only-child){display:none}
+#portfolio button{white-space:normal;min-width:0;flex:1;text-align:left;padding:7px 12px;border-radius:12px;background:white}
+#portfolio button[aria-pressed=true]{border-color:var(--blue);background:#eef5ff}
+#portfolio span{display:block;font-weight:500;margin-top:3px}
+#portfolio .flag{color:#993a21}
+@media(max-width:960px){
+ header{height:auto;flex-wrap:wrap;padding-block:6px}
+ #portfolio{display:grid;grid-template-columns:repeat(3,1fr)}
+ #portfolio b{grid-column:1/-1}
+}
+@media(max-width:680px){
+ #portfolio{grid-template-columns:1fr;gap:5px}
+ #portfolio button{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ #portfolio span{margin:0;text-align:right;max-width:55%}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -316,12 +333,13 @@ dd{font-size:15px;margin:0}
 <main>
 <div class="strip">SYNTHETIC DEMO DATA - JALRAKSHAK FLAGS A LOSS, IT DOES NOT LOCATE IT</div>
 <div class="wrap">
-<header class="row"><div class="group"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg>Hostel Block A (demo)</div>
+<header class="row"><div class="group"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><select aria-label="Building" id="building"><option value="A">Hostel Block A</option><option value="B">Hostel Block B</option><option value="C">Apartments Tower C</option></select></div>
 <label class="group"><small>Demo role (demo switch, not authentication)</small><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label></header>
 <div id="roleStatus" role="status" aria-live="polite"></div>
 <div class="intro row"><div><h1 id="heading" tabindex="-1"></h1><p id="subtitle"></p></div>
 <div class="actions group"><span class="chip" id="dateChip" hidden><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><time id="date"></time></span>
 <button id="sample">Load sample data</button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv" aria-labelledby="choose"></div></div>
+<div id="portfolio" data-views="dashboard"><b>Portfolio</b></div>
 <div id="notice" class="notice" role="status"></div>
 <div class="cards" data-views="dashboard usage">
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span><div>Latest day's usage<strong id="latest">—</strong><small id="delta">Awaiting readings</small></div></article>
@@ -462,6 +480,7 @@ function renderAccess() {
   }
   $('confirm').hidden = view !== 'tickets' || !can('confirmTicket')
   $('managerOnly').hidden = view !== 'tickets' || can('confirmTicket')
+  portfolio()
   intro()
 }
 
@@ -478,7 +497,7 @@ function intro() {
     planning:'Load readings or enter your tank details to plan the next supply.',
     tickets:'Load readings to check for an inspection ticket.'
   }
-  $('subtitle').textContent = date ? 'Water overview as of '+date+(source.sample?' (sample data)':' (CSV)') :
+  $('subtitle').textContent = date ? 'Water overview as of '+date+(current.source.sample?' (sample data)':' (CSV)') :
     can('loadData') ? empty[view] : 'Waiting for a manager to load water readings.'
   $('sample').hidden = $('choose').hidden = !can('loadData') || (!home && !!date)
 }
@@ -657,13 +676,13 @@ for (const button of ranges) button.onclick = () => {
 document.fonts.ready.then(draw)
 new ResizeObserver(draw).observe(chart)
 
-let source, dashboardVersion = 0, tariffTimer, ticket, pending = false, savedDashboard = false
+let ticket, pending = false, savedDashboard = false
 const confirmed = new Set()
 function showTicket(id, mock=false) {
   if (ticket !== id) $('result').textContent = ''
   ticket = id
   savedDashboard = mock
-  $('ticket').textContent = id ? 'Ticket '+id : 'No active ticket'
+  $('ticket').textContent = id ? 'Ticket '+id : days.length ? 'No alert' : 'No active ticket'
   $('status').hidden = !id
   $('status').textContent = confirmed.has(id) ? 'Confirmed' : 'Open'
   $('badge').hidden = !id || confirmed.has(id)
@@ -680,7 +699,7 @@ function overview(alert) {
   const date = last ? new Date(last.date+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''
   $('date').textContent = date
   intro()
-  $('latest').textContent = alert && last ? last.usage_kl+' kL' : '—'
+  $('latest').textContent = last ? last.usage_kl+' kL' : '—'
   $('delta').textContent = !last ? 'Awaiting readings' : !alert ? 'No alert' : 'n/a'
   if (alert && last?.expected_kl) {
     const pct = 100*(last.usage_kl-last.expected_kl)/last.expected_kl
@@ -705,54 +724,106 @@ function resetDashboard() {
   $('summary').textContent = $('notice').textContent = ''
   showTicket(null)
 }
-async function dashboard(version) {
-  if (!source || version !== dashboardVersion) return
-  const tariff = $('tariff').valueAsNumber
-  if (!$('tariff').checkValidity()) {
-    if (!can('editTariff')) return
-    $('notice').textContent = 'Enter a non-negative assumed tariff.'
-    return
+
+const buildings = [...$('building').options].map((option,i) => ({
+  name:option.text, key:option.value, csv:['sample-readings','building-b','building-c'][i],
+  tariff:$('tariff').defaultValue, attempts:[], version:0
+}))
+let current = buildings[0]
+function portfolio() {
+  for (const b of buildings) {
+    if (!b.version) continue
+    if (!b.tile) {
+      b.tile = document.createElement('button')
+      b.tile.onclick = () => selectBuilding(b)
+      $('portfolio').append(b.tile)
+    }
+    const status = document.createElement('span')
+    const a = b.data?.alerts[0]
+    status.className = a ? 'flag' : ''
+    status.textContent = !b.data ? b.notice : !a ? '✓ No alert' : '⚠ Alert · '+(
+      can('seeMoney') ? 'Rs '+a.cost_per_day_inr+'/day (assumed Rs '+a.tariff_per_kl_inr+'/kL)'
+        : a.excess_kl_per_day+' kL/day')
+    if (b.mock) status.textContent += ' · MOCK'
+    b.tile.setAttribute('aria-pressed',b===current)
+    b.tile.replaceChildren(b.name,status)
   }
-  $('notice').textContent = 'Loading readings…'
-  try {
-    const {data,mock} = await post('dashboard',
-      {readings:source.readings, tariff_per_kl:tariff},
-      source.sample && tariff === 75 && 'dashboard')
-    if (version !== dashboardVersion) return
-    const alert = data.alerts[0]
-    days = data.days
+}
+function display(b) {
+  portfolio()
+  if (b !== current) return
+  if (!b.data) resetDashboard()
+  else {
+    const alert = b.data.alerts[0]
+    days = b.data.days
     draw()
-    $('notice').textContent = mock ? MOCK : alert ? '' : 'No alert for these readings.'
     overview(alert)
     const flags = days.filter(d => d.flagged).map(dateLabel)
     $('summary').textContent = (alert ? alert.excess_pct+'% above baseline. ' : 'No alert. ') +
       (flags.length ? 'Flagged days: '+flags.join(', ') : 'No flagged days.')
-    showTicket(alert && 'JR-'+alert.alert_date, mock)
-  } catch (error) {
-    if (version !== dashboardVersion) return
-    resetDashboard()
-    $('notice').textContent = error.message
+    showTicket(alert && 'JR-'+b.key+'-'+alert.alert_date, b.mock)
   }
+  $('notice').textContent = b.notice || ''
 }
-async function load(file) {
-  if (!can('loadData')) return
-  const version = ++dashboardVersion
-  source = null
-  resetDashboard()
-  $('notice').textContent = 'Reading CSV…'
+function selectBuilding(b) {
+  if (b === current) return
+  current.inputs = Object.fromEntries(new FormData(plan))
+  current.tariff = $('tariff').value
+  current = b
+  $('building').value = b.key
+  $('tariff').value = b.tariff
+  $('attempts').replaceChildren(...b.attempts)
+  $('noAttempts').hidden = !!b.attempts.length
+  $('result').textContent = ''
+  plan.reset()
+  if (b.inputs) {
+    for (const [key,value] of Object.entries(b.inputs)) plan.elements[key].value = value
+  } else $('level').value = b.source?.level || ''
+  schedulePlan()
+  display(b)
+  if (can('loadData')) load(null,true)
+}
+$('building').onchange = () => selectBuilding(buildings[$('building').selectedIndex])
+
+async function refresh(b, file, reuse=false) {
+  const version = ++b.version
+  b.data = b.mock = null
+  b.notice = 'Loading readings…'
+  display(b)
   try {
-    const csv = file ? await file.text() : await fetch('../data/sample-readings.csv').then(r => {
-      if (!r.ok) throw Error('Sample CSV unavailable.')
-      return r.text()
-    })
-    if (version !== dashboardVersion) return
-    source = {...parse(csv), sample:!file}
-    if (source.sample) plan.reset()
-    $('level').value = source.level
-    schedulePlan()
-    dashboard(version)
+    if (!reuse || !b.source || b.source.sample) {
+      const csv = file ? await file.text() : await fetch('../data/'+b.csv+'.csv').then(r => {
+        if (!r.ok) throw Error('Sample CSV unavailable.')
+        return r.text()
+      })
+      if (version !== b.version) return
+      b.source = {...parse(csv), sample:!file}
+      if (!reuse || (!b.inputs && b === current && !$('level').value)) {
+        if (b === current) {
+          $('level').value = b.source.level
+          schedulePlan()
+        } else b.inputs = {...b.inputs,level_pct:b.source.level}
+      }
+    }
+    if (!b.tariff || +b.tariff < 0) throw Error('Enter a non-negative assumed tariff.')
+    const {data,mock} = await post('dashboard',
+      {readings:b.source.readings, tariff_per_kl:+b.tariff},
+      b.key==='A' && b.source.sample && +b.tariff===75 && 'dashboard')
+    if (version !== b.version) return
+    b.data = data
+    b.mock = mock
+    b.notice = mock ? MOCK : data.alerts.length ? '' : 'No alert for these readings.'
   } catch (error) {
-    if (version === dashboardVersion) $('notice').textContent = error.message
+    if (version !== b.version) return
+    b.notice = error.message
+  }
+  display(b)
+}
+function load(file,reuse=false) {
+  if (!can('loadData')) return
+  for (const b of buildings) {
+    if (b === current) refresh(b,file,reuse)
+    else if (!b.version) refresh(b)
   }
 }
 $('sample').onclick = () => load()
@@ -762,10 +833,9 @@ $('file').onchange = e => {
   e.target.value = ''
 }
 $('tariff').oninput = () => {
-  if (!can('editTariff') || !source) return
-  $('cost').textContent = '—'
-  clearTimeout(tariffTimer)
-  tariffTimer = setTimeout(dashboard,150,++dashboardVersion)
+  if (!can('editTariff')) return
+  current.tariff = $('tariff').value
+  if (current.source) refresh(current,null,true)
 }
 
 let planVersion = 0, timer
@@ -835,7 +905,7 @@ resetDashboard()
 
 $('role').onchange = () => {
   $('result').textContent = ''
-  if ($('notice').textContent !== MOCK) $('notice').textContent = ''
+  $('notice').textContent = current.notice || ''
   renderAccess()
   showTicket(ticket, savedDashboard)
   $('roleStatus').textContent = 'Now viewing as '+$('role').selectedOptions[0].text
@@ -852,6 +922,7 @@ $('confirm').onclick = $('tryConfirm').onclick = async event => {
   outcome.textContent = 'Confirming…'
   item.append(time, $('role').selectedOptions[0].text, outcome)
   $('noAttempts').hidden = true
+  current.attempts.push(item)
   $('attempts').append(item)
   pending = $('confirm').disabled = $('tryConfirm').disabled = $('role').disabled = true
   const result = $('result')
