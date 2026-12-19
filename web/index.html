@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 :root{--blue:#1f6feb;--pale:#e8f1fe;--edge:1px solid #e7e2da;--gap:18px;--rail:clamp(220px,18vw,260px);scroll-padding-top:40px}
-body{margin:0;background:#fbf8f5;color:#111;font:14px/1.4 Inter,Arial,sans-serif}
+body{margin:0;background:#fbf8f5;color:#111;font:15px/1.4 Inter,Arial,sans-serif}
 a,button,input,select{font:inherit;color:inherit;accent-color:var(--blue)}
 a,button,select{cursor:pointer;text-decoration:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -22,7 +22,7 @@ svg{display:block}
 .row{justify-content:space-between}
 [hidden]{display:none!important}
 aside{position:fixed;inset:0 auto 0 0;width:var(--rail);padding:34px 18px 14px;background:white;border-right:var(--edge);display:flex;flex-direction:column;overflow:auto}
-.brand{align-self:center;font-size:12px}
+.brand{align-self:center;font-size:13px}
 .brand b{display:block;font-size:25px;letter-spacing:-1px}
 .brand .i{color:var(--blue);width:39px;height:45px;stroke-width:3}
 nav{margin:56px 0 auto}
@@ -31,15 +31,15 @@ nav a{padding:13px 14px;border-radius:14px;margin-bottom:6px;gap:16px;font-weigh
 #badge{margin-left:auto;padding:2px 8px}
 .campus{width:100%;flex:none}
 main{margin-left:var(--rail)}
-.strip{position:sticky;top:0;background:var(--pale);text-align:center;color:#184878;padding:6px;font-size:11px;font-weight:600;letter-spacing:.07em;z-index:3}
-.wrap{max-width:1500px;margin:auto;padding:0 2vw}
+.strip{position:sticky;top:0;background:var(--pale);text-align:center;color:#184878;padding:6px;font-size:13px;font-weight:600;letter-spacing:.07em;z-index:3}
+.wrap{max-width:1320px;margin:auto;padding:0 2vw}
 header{height:60px;border-bottom:var(--edge);font-weight:600;font-size:16px}
 select{padding:7px;border:0;background:transparent;border-radius:10px}
 small,footer,.legend,.muted,.metrics label,.fields{color:#515862;font-size:13px;font-weight:400}
 small{display:block}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(27px,2.3vw,36px);letter-spacing:-.045em}
-h2{font-size:21px;letter-spacing:-.035em}
+h2{font-size:20px;letter-spacing:-.035em}
 h3{font-size:23px;letter-spacing:-.03em}
 .intro{margin:20px 0}
 .intro p{color:#515862;font-size:16px}
@@ -53,7 +53,7 @@ article,section{background:white;border:var(--edge);border-radius:24px;box-shado
 article{font-weight:500}
 .tile{background:var(--pale);color:#095199;border-radius:15px;width:48px;height:48px;flex:none;justify-content:center}
 .tile .i{width:28px;height:28px}
-strong{display:block;font-size:clamp(28px,2vw,32px);letter-spacing:-.045em;line-height:1.3;overflow-wrap:anywhere}
+strong{display:block;font-size:32px;letter-spacing:-.045em;line-height:1.3;overflow-wrap:anywhere}
 #delta{color:#44668b}
 input[type=number]{border:0;border-bottom:1px dashed #929ba7;background:transparent;padding:0 2px;font-weight:700;color:#111;width:5ch;appearance:textfield}
 input::-webkit-inner-spin-button{appearance:none}
@@ -64,13 +64,12 @@ input[type=number]:hover{background:var(--pale)}
 .tank{width:100%;height:215px}
 .metrics{border-left:var(--edge);padding-left:20px;display:grid;gap:16px}
 .metrics b{display:block;color:#111;font-size:20px}
-.metrics input{font-size:inherit}
 canvas{display:block;width:100%;height:178px}
 .legend{display:flex;justify-content:center;gap:18px}
 .legend span:before{content:"";display:inline-block;background:var(--blue);width:10px;height:10px;border-radius:50%;margin-right:7px}
 .legend span:nth-child(2):before{border-top:2px dashed #858e9b;background:none;width:20px;height:3px;border-radius:0}
 .legend span:last-child:before{background:#d9534f;transform:rotate(45deg);border-radius:1px}
-#usage small{text-align:center;margin-top:6px}
+#trend small{text-align:center;margin-top:6px}
 #summary{position:absolute;clip-path:inset(50%)}
 .panel{background:#f0f5fc;border-radius:16px;padding:14px;margin:12px 0}
 .panel>.i{color:#095199;width:32px;height:32px}
@@ -79,8 +78,8 @@ canvas{display:block;width:100%;height:178px}
 .arrow{border-radius:12px;padding:7px 10px}
 #order{color:#154b8c}
 #flow{width:100%;margin:6px 0}
-.fields{display:flex;justify-content:space-between}
-.fields input[type=number]{width:8ch}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.fields input[type=number]{display:block;width:100%;border:var(--edge);border-radius:10px;padding:10px;margin-top:5px;font-size:16px}
 #ticket{font-weight:600}
 #confirm{font-size:13px}
 #result:not(:empty){padding:12px 16px;border-radius:14px;background:#e1f5ef;color:#134c39;font-weight:600;margin-top:10px}
@@ -94,13 +93,13 @@ footer{text-align:center;padding:14px}
 header{height:46px}
 .intro{margin:10px 0}
 article,section{padding:12px 15px}
-article small,.metrics label{font-size:12px}
+article small,.metrics label{font-size:13px}
 .tile{width:40px;height:42px}
 .tank{height:176px}
 .metrics{padding-left:12px;gap:10px}
 canvas{height:138px}
 .panel{padding:9px;margin:8px 0}
-h2{font-size:19px}
+strong{font-size:28px}
 nav a{padding:12px 9px;gap:10px}
 }
 @media(max-width:1160px){
@@ -124,12 +123,12 @@ canvas{height:190px}
 :root{scroll-padding-top:52px}
 .strip{font-size:10px}
 header{height:auto;padding:10px 0;font-size:13px}
-header small{font-size:11px}
+header small{font-size:13px}
 header .group{gap:4px}
 header label{flex-wrap:wrap;justify-content:end;text-align:right}
 header label small{max-width:155px}
 .actions{flex-wrap:wrap;gap:6px}
-.chip{padding:5px 8px;font-size:12px}
+.chip{padding:5px 8px;font-size:13px}
 button{padding:9px 11px;font-size:13px}
 article.group{display:block;font-size:13px;padding:12px}
 .tile{width:32px;height:32px;border-radius:10px;margin-bottom:6px}
@@ -138,12 +137,12 @@ strong{font-size:22px}
 .reservoir{grid-template-columns:48% 52%}
 .metrics .i{display:none}
 .metrics b{font-size:17px}
-.legend{gap:10px;font-size:11px}
-.panel,#usage>.row,.fields{flex-wrap:wrap}
+.legend{gap:10px;font-size:13px}
+.panel,#trend>.row,.fields{flex-wrap:wrap}
 .panel button{width:100%}
 .panel div{flex:1;min-width:65%}
 .tank{height:auto}
-footer{font-size:12px}
+footer{font-size:13px}
 }
 @media(prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth}
@@ -153,11 +152,10 @@ button,a{transition:background-color .15s}
 }
 @media(min-width:1161px){
 .intro{margin:14px 0}
-.brand{font-size:11px;gap:5px}
+.brand{font-size:13px;gap:5px}
 .panel{padding:10px;margin:9px 0}
 .tank{height:196px}
 .grid section{padding-block:14px}
-.metrics input[type=number]{width:4.5ch}
 }
 @media(min-width:1161px) and (max-height:780px){
 :root{--gap:10px}
@@ -170,7 +168,7 @@ article,.grid section{padding-block:9px}
 .tank{height:158px}
 .reservoir{margin-top:4px}
 .panel{margin:6px 0;padding:7px 10px}
-.panel p{font-size:12px}
+.panel p{font-size:13px}
 #flow{margin:3px 0}
 h3{font-size:20px}
 footer{padding:7px}
@@ -178,17 +176,42 @@ footer{padding:7px}
 @media(max-width:600px){
 .actions{display:grid;grid-template-columns:1fr 1fr}
 .chip{grid-column:1/-1;justify-self:start}
-.metrics input[type=number]{width:4.5ch}
 #confirm{justify-content:center}
 }
 .ranges{display:flex;border:var(--edge);border-radius:20px;padding:2px}
-.ranges button{border:0;padding:5px 9px;font-size:12px;font-weight:500}
+.ranges button{border:0;padding:5px 9px;font-size:13px;font-weight:500}
 .ranges [aria-pressed=true]{background:var(--pale);color:#104b9b;font-weight:700}
 .plot{position:relative}
-#tip{position:absolute;background:#115dcc;color:white;white-space:pre-line;font-size:12px;border-radius:10px;padding:7px 10px;pointer-events:none;box-shadow:0 3px 7px #0002}
+#tip{position:absolute;background:#115dcc;color:white;white-space:pre-line;font-size:13px;border-radius:10px;padding:7px 10px;pointer-events:none;box-shadow:0 3px 7px #0002}
 #chart{touch-action:pan-y}
 @media(max-width:1360px){.ranges button{padding:4px 7px}}
 @media(max-width:600px){.ranges button{padding:6px 12px}}
+.skip{position:fixed;top:-100px;left:10px;background:white;padding:10px;z-index:5}
+.skip:focus{top:10px}
+#heading:focus{outline:none}
+.open{width:fit-content;color:#1057b9;font-size:14px;font-weight:600;margin-top:14px;border-radius:6px}
+.open:hover{text-decoration:underline}
+[data-view=usage] .cards{grid-template-columns:1fr 1fr}
+[data-view=usage] article:is(:first-child,:last-child){display:none}
+[data-view=usage] .grid,[data-view=tickets] .grid{grid-template-columns:100%}
+[data-view=dashboard] #action,[data-view=dashboard] #inspection{display:flex;flex-direction:column;align-items:stretch}
+[data-view=dashboard] #check{display:none}
+[data-view=dashboard] .open{margin-top:auto;padding-top:8px}
+#ticket{margin-bottom:6px}
+nav a{gap:9px;padding-inline:8px;font-size:14px}
+#badge{padding:2px 6px}
+@media(min-width:1161px) and (max-width:1350px){
+aside{padding-inline:12px}
+nav a{gap:6px}
+.brand{font-size:12px}
+}
+.brand{gap:5px;line-height:1.25}
+.brand b{margin-bottom:4px}
+@media(max-width:600px){
+.fields{grid-template-columns:1fr}
+.legend{flex-wrap:wrap;gap:5px 10px}
+.strip{font-size:11px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -206,13 +229,14 @@ footer{padding:7px}
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2 1 21h22ZM12 9v5m0 3v.5"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12l6 6L21 5"/></symbol>
 </defs></svg>
+<a class="skip" href="#heading">Skip to content</a>
 <aside>
 <div class="brand group"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg><div><b>JalRakshak</b>Water Management System</div></div>
 <nav>
 <a href="#dashboard" aria-current="location"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
 <a href="#usage"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Usage &amp; Analysis</a>
 <a href="#planning"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Tank Planning</a>
-<a href="#inspection"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection Tickets<span hidden id="badge"></span></a>
+<a href="#tickets"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection Tickets<span hidden id="badge"></span></a>
 </nav>
 <svg class="campus" aria-hidden="true" viewBox="0 0 240 126" fill="none" stroke="#292929" stroke-width="1.5" stroke-linejoin="round">
 <path d="M1 123h238M73 123V57l45-10m0 76V28l43-12 32 11v96M161 16v107M115 29v-7l46-13 35 12v7M73 57l45-9M86 79V67l16-3v12zM86 105V92l16-2v13zM173 40l10 3v12m-10 8 10 3v12m-10 7 10 3v10"/>
@@ -221,23 +245,23 @@ footer{padding:7px}
 <use href="#tree" transform="translate(187 33) scale(.73)"/>
 <path fill="white" d="M4 123q0-10 10-9 6-14 18 0 11-1 11 9Zm44 0q0-10 10-9 6-14 18 0 11-1 11 9Zm100 0q0-13 13-10 7-19 23-1 16-5 18 11Z"/>
 </svg></aside>
-<main id="dashboard">
+<main>
 <div class="strip">SYNTHETIC DEMO DATA - JALRAKSHAK FLAGS A LOSS, IT DOES NOT LOCATE IT</div>
 <div class="wrap">
 <header class="row"><div class="group"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg>Hostel Block A (demo)</div>
 <label class="group"><small>Demo role (demo switch, not authentication)</small><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label></header>
-<div class="intro row"><div><h1 id="greeting"></h1><p id="subtitle"></p></div>
+<div class="intro row"><div><h1 id="heading" tabindex="-1"></h1><p id="subtitle"></p></div>
 <div class="actions group"><span class="chip" id="dateChip" hidden><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><time id="date"></time></span>
 <button id="sample">Load sample data</button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv" aria-labelledby="choose"></div></div>
 <div id="notice" class="notice" role="status"></div>
-<div class="cards">
+<div class="cards" data-views="dashboard usage">
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span><div>Latest day's usage<strong id="latest">—</strong><small id="delta">Awaiting readings</small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-waves"/></svg></span><div>Excess usage<strong id="loss">—</strong><small>possible hidden loss</small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg></span><div>Financial impact<strong id="cost">—</strong><small><label>at an assumed <span style="white-space:nowrap">Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</span></label></small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><div>Higher usage streak<strong id="streak">—</strong><small>Consecutive flagged days</small></div></article>
 </div>
 <div class="grid">
-<section id="reservoir"><div class="row"><h2>Reservoir level</h2><span hidden class="tag group" id="risk"><svg class="i" aria-hidden="true"><use id="riskIcon"/></svg><span id="riskText"></span></span></div>
+<section id="reservoir" data-views="dashboard planning"><div class="row"><h2>Reservoir level</h2><span hidden class="tag group" id="risk"><svg class="i" aria-hidden="true"><use id="riskIcon"/></svg><span id="riskText"></span></span></div>
 <div class="reservoir">
 <svg class="tank" viewBox="0 0 240 210" role="img" aria-label="Tank fill">
 <ellipse cx="116" cy="197" rx="112" ry="10" fill="#f3eee9"/>
@@ -252,11 +276,11 @@ footer{padding:7px}
 <g text-anchor="middle" font-weight="700"><text id="percent" x="119" y="111" font-size="42">—</text><text id="litres" x="119" y="168" font-size="14" fill="#103e73"></text></g>
 </svg>
 <div class="metrics">
-<div class="group"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><label>Estimated time to empty<b><input type="number" step="any" id="hours" disabled min="0" title="Adjusts outflow to the nearest slider step"> hrs</b></label></div>
-<div class="group"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><label>Next scheduled supply<b><input type="number" step="any" form="plan" name="hours_until_supply" min="0" value="10" required> hrs</b></label></div>
-<div class="group"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg><label>Tanker lead time<b><input type="number" step="any" form="plan" name="tanker_lead_hours" min="0" value="3" required> hrs</b></label></div>
+<div class="group"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><label>Estimated time to empty<b><output id="hours">—</output></b></label></div>
+<div class="group"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><label>Next scheduled supply<b><output id="hours_until_supplyValue"></output></b></label></div>
+<div class="group"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg><label>Tanker lead time<b><output id="tanker_lead_hoursValue"></output></b></label></div>
 </div></div></section>
-<section id="usage"><div class="row"><h2>Consumption trend</h2>
+<section id="trend" data-views="dashboard usage"><div class="row"><h2>Consumption trend</h2>
 <div class="ranges" role="group" aria-label="Chart range">
 <button value="7" aria-pressed="false">Last 7 days</button>
 <button value="14" aria-pressed="false">14 days</button>
@@ -266,19 +290,23 @@ footer{padding:7px}
 <div id="tip" role="status" hidden></div></div>
 <div class="legend"><span>Actual usage</span><span>Expected</span><span>Flagged day</span></div>
 <div id="summary" role="status"></div><small>Flags a loss, does not locate it.</small></section>
-<section id="planning"><h2><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg>Tanker planning</h2>
-<div class="panel" aria-live="polite"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><div><small>Recommended action</small><h3 id="decision">—</h3><b id="order"></b><p id="reason"></p><div id="offline" class="notice"></div></div><a class="arrow" href="#inspection" aria-label="Go to inspection ticket"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-<form id="plan">
+<section id="action" data-views="dashboard planning"><h2><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg>Tanker planning</h2>
+<div class="panel" aria-live="polite"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><div><small>Recommended action</small><h3 id="decision">—</h3><b id="order"></b><p id="reason"></p><div id="offline" class="notice"></div></div></div>
+<a class="open group" data-views="dashboard" href="#planning">Open tank planning <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<form id="plan" data-views="planning">
 <div class="row"><label for="flow">Outflow</label><b id="rate"></b></div>
 <input id="flow" aria-label="Outflow in L/hr" type="range" name="outflow_l_per_hr" min="600" max="3000" step="10" value="2050">
 <div class="fields">
 <label>Level (%) <input id="level" name="level_pct" type="number" min="0" max="100" step="any" required></label>
 <label>Capacity (L) <input id="capacity" name="capacity_l" type="number" min="1" value="40000" required></label>
+<label>Hours until next supply <input type="number" step="any" name="hours_until_supply" min="0" value="10" required></label>
+<label>Tanker lead time (h) <input type="number" step="any" name="tanker_lead_hours" min="0" value="3" required></label>
 </div></form></section>
-<section id="inspection"><div class="row"><h2><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection ticket</h2><span class="tag" hidden id="status"></span></div>
+<section id="inspection" data-views="dashboard tickets"><div class="row"><h2><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection ticket</h2><span class="tag" hidden id="status"></span></div>
 <div class="panel"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b id="abnormal">No alert</b><p id="check" hidden>Check for possible water loss (for example a pipe leak or stuck float valve).</p></div>
-<button class="group" id="confirm" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-<div id="ticket"></div><div role="status" id="result"></div></section>
+<button class="group" id="confirm" data-views="tickets" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+<div id="ticket"></div><div role="status" id="result"></div>
+<a class="open group" data-views="dashboard" href="#tickets">Open inspection tickets <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></section>
 </div>
 <footer>Synthetic demo data · A person must inspect any possible hidden loss. Tank estimates assume steady outflow.</footer>
 </div></main>
@@ -320,19 +348,52 @@ function parse(csv) {
   return {readings, level:rows.at(-1)[header.indexOf('tank_level_pct')] || ''}
 }
 
-function greet() {
+const titles = new Map([
+  ['dashboard','Dashboard'], ['usage','Usage & Analysis'],
+  ['planning','Tank Planning'], ['tickets','Inspection Tickets']
+])
+let view, viewVersion = 0
+function intro() {
   const h = new Date().getHours()
-  $('greeting').textContent = 'Good '+(h<12?'morning':h<18?'afternoon':'evening')+', '+$('role').selectedOptions[0].text
+  const home = view === 'dashboard'
+  $('heading').textContent = home
+    ? 'Good '+(h<12?'morning':h<18?'afternoon':'evening')+', '+$('role').selectedOptions[0].text
+    : titles.get(view)
+  const date = $('date').textContent
+  const empty = {
+    dashboard:'Load sample data or choose a CSV to see your water overview.',
+    usage:'Load readings to compare daily usage with expected usage.',
+    planning:'Load readings or enter your tank details to plan the next supply.',
+    tickets:'Load readings to check for an inspection ticket.'
+  }
+  $('subtitle').textContent = date ? 'Water overview as of '+date+(source.sample?' (sample data)':' (CSV)') : empty[view]
+  $('sample').hidden = $('choose').hidden = !home && !!date
 }
-function activeSection() {
+function route() {
+  const hash = location.hash.slice(1)
+  const next = titles.has(hash) ? hash : 'dashboard'
+  if (next === view) return
+  view = next
+  viewVersion++
+  document.body.dataset.view = view
+  document.title = titles.get(view)+' - JalRakshak'
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === (location.hash || '#dashboard')) link.setAttribute('aria-current','location')
+    if (link.hash === '#'+view) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   }
+  for (const block of document.querySelectorAll('[data-views]'))
+    block.hidden = !block.dataset.views.split(' ').includes(view)
+  $('result').textContent = ''
+  intro()
+  draw()
+  window.scrollTo({top:0,behavior:'instant'})
+  if (viewVersion>1 || hash) $('heading').focus({preventScroll:true})
 }
-window.onhashchange = activeSection
-activeSection()
-greet()
+document.querySelector('.skip').onclick = event => {
+  event.preventDefault()
+  $('heading').focus()
+}
+window.onhashchange = route
 
 let days = []
 const chart = $('chart')
@@ -341,12 +402,13 @@ const dateLabel = d => new Date(d.date+'T00:00:00Z').toLocaleDateString('en-GB',
 let range = 30, points = [], selected = -1
 const tip = $('tip')
 function draw() {
+  if (!chart.clientWidth) return
   const w = chart.clientWidth, h = chart.clientHeight, ratio = devicePixelRatio
   chart.width = w*ratio
   chart.height = h*ratio
   const c = chart.getContext('2d')
   c.scale(ratio,ratio)
-  c.font = '12px Inter, sans-serif'
+  c.font = '13px Inter, sans-serif'
   c.textAlign = 'center'
   c.fillStyle = '#515862'
   tip.hidden = true
@@ -476,7 +538,7 @@ function overview(alert) {
   $('dateChip').hidden = !last
   const date = last ? new Date(last.date+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''
   $('date').textContent = date
-  $('subtitle').textContent = last ? 'Water overview as of '+date+(source.sample?' (sample data)':' (CSV)') : 'Load sample data or choose a CSV to see your water overview.'
+  intro()
   $('latest').textContent = alert && last ? last.usage_kl+' kL' : '—'
   $('delta').textContent = !last ? 'Awaiting readings' : !alert ? 'No alert' : 'n/a'
   if (alert && last?.expected_kl) {
@@ -572,8 +634,11 @@ function schedulePlan() {
   $('water').setAttribute('visibility',valid && level ? 'visible':'hidden')
   if (valid) $('water').setAttribute('transform','translate(0 '+(200-1.74*level)+')')
   $('risk').hidden = true
-  if (document.activeElement !== $('hours')) $('hours').value = ''
-  $('hours').disabled = !valid || !level
+  $('hours').textContent = '—'
+  for (const name of ['hours_until_supply','tanker_lead_hours']) {
+    const input = plan.elements[name]
+    $(name+'Value').textContent = input.validity.valid ? input.value+' hrs' : '—'
+  }
   $('decision').textContent = '—'
   $('offline').textContent = $('order').textContent = ''
   if (!plan.checkValidity()) {
@@ -591,7 +656,7 @@ function schedulePlan() {
       const {data,mock} = await post('tank-plan',body,saved && 'tank-plan-'+saved)
       if (version !== planVersion) return
       $('offline').textContent = mock ? MOCK : ''
-      $('hours').value = data.hours_left.toFixed(1)
+      $('hours').textContent = data.hours_left.toFixed(1)+' hrs'
       $('risk').hidden = false
       $('risk').dataset.state = data.decision
       $('riskIcon').setAttribute('href',data.decision==='MONITOR'?'#i-check':'#i-warn')
@@ -606,24 +671,18 @@ function schedulePlan() {
     }
   },150)
 }
-// hours_left is an API result. Editing it adjusts the existing outflow slider.
-$('hours').onchange = () => {
-  const hours = $('hours').valueAsNumber
-  if (hours > 0) $('flow').value = $('level').value * $('capacity').value / (100*hours)
-  $('hours').value = ''
-  schedulePlan()
-}
 for (const field of plan.elements) field.oninput = schedulePlan
 plan.onsubmit = e => e.preventDefault()
+route()
 schedulePlan()
 resetDashboard()
 
 $('role').onchange = () => {
-  greet()
+  intro()
   $('result').textContent = ''
 }
 $('confirm').onclick = async () => {
-  const id = ticket
+  const id = ticket, started = viewVersion
   pending = $('confirm').disabled = $('role').disabled = true
   const result = $('result')
   delete result.dataset.code
@@ -631,7 +690,7 @@ $('confirm').onclick = async () => {
   try {
     const {status,data} = await post('confirm',{ticket_id:id,role:$('role').value})
     if (status === 200 || status === 409) confirmed.add(id)
-    if (ticket !== id) return
+    if (ticket !== id || started !== viewVersion) return
     const message = {200:'Inspection confirmed',409:'Already confirmed',
       403:'Only a manager can approve (policy: DENY)'}[status] || data.error || 'Confirmation failed'
     result.dataset.code = status
@@ -643,11 +702,11 @@ $('confirm').onclick = async () => {
       result.append(detail)
     }
   } catch (error) {
-    if (ticket === id) $('result').textContent = error.message
+    if (ticket === id && started === viewVersion) $('result').textContent = error.message
   } finally {
     pending = $('role').disabled = false
     showTicket(ticket, savedDashboard)
-    if (ticket === id) {
+    if (ticket === id && started === viewVersion) {
       result.scrollIntoView({block:'nearest'})
     }
   }
