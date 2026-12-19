@@ -2,9 +2,22 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "mkdir -p web/data && cp data/*.csv web/data/",
   "outputDirectory": "web",
-  "rewrites": [{ "source": "/", "destination": "/index.html" }],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/index.html"
+    }
+  ],
   "functions": {
-    "api/*.py": {
+    "api/dashboard.py": {
+      "includeFiles": "{src/**,policy.cedar}",
+      "excludeFiles": "{tests/**,docs/**,contract/**,.dynamodb-local/**,**/*.png,**/*.jpg,web/**,data/**,__pycache__/**}"
+    },
+    "api/tank-plan.py": {
+      "includeFiles": "{src/**,policy.cedar}",
+      "excludeFiles": "{tests/**,docs/**,contract/**,.dynamodb-local/**,**/*.png,**/*.jpg,web/**,data/**,__pycache__/**}"
+    },
+    "api/confirm.py": {
       "includeFiles": "{src/**,policy.cedar}",
       "excludeFiles": "{tests/**,docs/**,contract/**,.dynamodb-local/**,**/*.png,**/*.jpg,web/**,data/**,__pycache__/**}"
     }
