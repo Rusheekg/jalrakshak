@@ -27,6 +27,9 @@ On the synthetic sample data: an alert on 18 Dec after 3 flagged days (16 to 18 
 - "One avoided tanker pays for the year" is an argument, not a measured result. No winter-specific water-supply statistic is quoted.
 - Tests: `python -m unittest discover -s tests -v` (10 tests, passing at the time of writing).
 
+## Hosted demo
+A hosted link exists so judges can try the UI. Its ticket store is Redis, not AWS, and tickets reset after 30 minutes. The AWS-native stack (DynamoDB Local with a conditional write, Cedar policy) runs locally and is what the video shows.
+
 ## Pricing idea
 Rs 999 per building per month, as an assumption to be tested, not a result.
 

@@ -53,6 +53,9 @@ Get-Content policy.cedar
 
 If a `store` shows `memory-fallback` or an `authz` shows `mirror`, say so on camera; do not call it DynamoDB or Cedar.
 
+## Hosted demo (Vercel)
+A hosted copy lets anyone try the UI. It is **not built on AWS**: the three `api/*.py` functions call the same `src/handler.py`, but tickets are stored in Redis (Upstash, REST API, `store: "redis (hosted demo)"`) and expire after 30 minutes. Authorisation is still Cedar (`authz: "cedar"`, or `"mirror"` if `cedarpy` cannot load there). Data is synthetic. The AWS-native path (DynamoDB Local + Cedar, `start-local.ps1`) is unchanged and is what the video shows. Store choice by environment: `ALERTS_TABLE` -> DynamoDB; else `KV_REST_API_URL` + `KV_REST_API_TOKEN` -> Redis; else in-memory fallback.
+
 ## Honesty labels
 Every `/confirm` response carries `store` (`dynamodb` or `memory-fallback`) and `authz` (`cedar` = `policy.cedar` evaluated by cedarpy; `mirror` = plain role check, only if cedarpy is missing). The UI shows both.
 

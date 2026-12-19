@@ -29,3 +29,5 @@ These editable settings are demo assumptions. Load sample data restores them and
 | Hostel Block A | 32% | 40000 | 2050 | 10 | 3 |
 | Hostel Block B | 55% | 30000 | 1000 | 10 | 3 |
 | Apartments Tower C | 55% | 120000 | 6000 | 10 | 3 |
+
+Hosted demo (Vercel) uses Upstash Redis via urllib (`SET ticket:<id> CONFIRMED NX EX 1800`), labelled `redis (hosted demo)`; the AWS path is unchanged. ticket_id is now validated (`^JR-[A-Z]-\d{4}-\d{2}-\d{2}$`) on every store, so two old test ids (`JR-1`, `JR-2`) became valid ones. CSVs are copied into `web/data/` at Vercel build time (not committed).
