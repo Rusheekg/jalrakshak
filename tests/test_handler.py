@@ -46,15 +46,15 @@ class TestHandler(unittest.TestCase):
         self.assertEqual(b["data_label"], "Synthetic demo data")
 
     def test_confirm_200_then_409(self):
-        s, b, _ = call("/confirm", {"ticket_id": "JR-1", "role": "manager"})
+        s, b, _ = call("/confirm", {"ticket_id": "JR-A-2026-12-01", "role": "manager"})
         self.assertEqual((s, b["status"], b["store"], b["authz"]), (200, "CONFIRMED", "memory-fallback", "cedar"))
-        s, b, _ = call("/confirm", {"ticket_id": "JR-1", "role": "manager"})
+        s, b, _ = call("/confirm", {"ticket_id": "JR-A-2026-12-01", "role": "manager"})
         self.assertEqual((s, b["error"]), (409, "already confirmed"))
 
     def test_confirm_403_resident(self):
-        s, b, _ = call("/confirm", {"ticket_id": "JR-2", "role": "resident"})
+        s, b, _ = call("/confirm", {"ticket_id": "JR-A-2026-12-02", "role": "resident"})
         self.assertEqual((s, b["authz"]), (403, "cedar"))
-        self.assertNotIn("JR-2", handler._confirmed)  # denied before any write
+        self.assertNotIn("JR-A-2026-12-02", handler._confirmed)  # denied before any write
 
     def test_options_204_cors(self):
         s, _, h = call("/confirm", method="OPTIONS")

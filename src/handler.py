@@ -11,7 +11,7 @@ persistence it did not use. Authorisation is evaluated by Cedar (cedarpy);
 `authz` says "cedar", or "mirror" if cedarpy cannot be imported.
 # shortcut: readings arrive in the request; persist them when multi-building arrives.
 """
-import json, os
+import json, os, re
 from pathlib import Path
 from logic import detect_alerts, daily_series, tank_plan
 
@@ -19,6 +19,8 @@ _confirmed = set()  # fallback only; DynamoDB conditional write is the real path
 _HERE = Path(__file__).resolve().parent
 # policy.cedar lives at the repo root locally; sam build copies it next to the handler.
 _POLICY = next((p for p in (_HERE / "policy.cedar", _HERE.parent / "policy.cedar") if p.exists()), None)
+TICKET_RE = re.compile(r"^JR-[A-Z]-\d{4}-\d{2}-\d{2}$")
+MAX_BODY = 100_000  # bytes
 CORS = {"Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Headers": "Content-Type",
         "Access-Control-Allow-Methods": "POST,OPTIONS"}
@@ -38,6 +40,8 @@ def _authorize(role):
 
 
 def _confirm(ticket_id, role):
+    if not isinstance(ticket_id, str) or not TICKET_RE.fullmatch(ticket_id):
+        return 400, {"error": "ticket_id must look like JR-A-2026-12-18"}
     allowed, authz = _authorize(role)
     if not allowed:
         return 403, {"error": f"DENY: {role} cannot confirm tickets", "authz": authz}
@@ -57,6 +61,12 @@ def _confirm(ticket_id, role):
             raise
         return 200, {"ticket_id": ticket_id, "status": "CONFIRMED",
                      "store": "dynamodb", "authz": authz}
+    import store_redis  # hosted demo only: Redis, not AWS
+    if store_redis.configured():
+        if not store_redis.confirm_once(ticket_id):
+            return 409, {"error": "already confirmed", "store": store_redis.LABEL}
+        return 200, {"ticket_id": ticket_id, "status": "CONFIRMED",
+                     "store": store_redis.LABEL, "authz": authz}
     if ticket_id in _confirmed:
         return 409, {"error": "already confirmed", "store": "memory-fallback"}
     _confirmed.add(ticket_id)
@@ -68,6 +78,9 @@ def lambda_handler(event, _context=None):
     if event.get("httpMethod") == "OPTIONS":
         return {"statusCode": 204, "headers": CORS, "body": ""}
     path = event.get("path") or event.get("rawPath", "/")
+    if len(event.get("body") or "") > MAX_BODY:
+        return {"statusCode": 413, "headers": {"Content-Type": "application/json", **CORS},
+                "body": json.dumps({"error": "request body over 100 KB"})}
     try:
         body = json.loads(event.get("body") or "{}")
         if path.endswith("/dashboard"):
