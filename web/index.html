@@ -70,7 +70,7 @@ canvas{display:block;width:100%;height:178px}
 .legend span:nth-child(2):before{border-top:2px dashed #858e9b;background:none;width:20px;height:3px;border-radius:0}
 .legend span:last-child:before{background:#d9534f;transform:rotate(45deg);border-radius:1px}
 #trend small{text-align:center;margin-top:6px}
-#summary{position:absolute;clip-path:inset(50%)}
+#summary,#roleStatus{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .panel{background:#f0f5fc;border-radius:16px;padding:14px;margin:12px 0}
 .panel>.i{color:#095199;width:32px;height:32px}
 .panel p{font-size:13px;color:#424b58}
@@ -268,6 +268,16 @@ dd{font-size:20px;font-weight:700;margin:4px 0}
 dd{font-size:15px;margin:0}
 #attempts li{flex-wrap:wrap;gap:6px;font-size:13px}
 }
+[data-view=usage] .cards:has(#money[hidden]){grid-template-columns:1fr}
+@media(min-width:961px){
+[data-view=dashboard] .cards:has(#money[hidden]){grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:960px){
+.cards:has(#money[hidden]) article:last-child{grid-column:1/-1}
+}
+#plan:has(#flow[hidden]) .fields{margin-block:20px;row-gap:22px}
+.fields .value{display:block;margin-top:6px;font-size:20px;font-weight:700;color:#111}
+#managerOnly{margin-top:16px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -306,6 +316,7 @@ dd{font-size:15px;margin:0}
 <div class="wrap">
 <header class="row"><div class="group"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg>Hostel Block A (demo)</div>
 <label class="group"><small>Demo role (demo switch, not authentication)</small><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label></header>
+<div id="roleStatus" role="status" aria-live="polite"></div>
 <div class="intro row"><div><h1 id="heading" tabindex="-1"></h1><p id="subtitle"></p></div>
 <div class="actions group"><span class="chip" id="dateChip" hidden><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><time id="date"></time></span>
 <button id="sample">Load sample data</button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv" aria-labelledby="choose"></div></div>
@@ -313,7 +324,7 @@ dd{font-size:15px;margin:0}
 <div class="cards" data-views="dashboard usage">
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span><div>Latest day's usage<strong id="latest">—</strong><small id="delta">Awaiting readings</small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-waves"/></svg></span><div>Excess usage<strong id="loss">—</strong><small>possible hidden loss</small></div></article>
-<article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg></span><div>Financial impact<strong id="cost">—</strong><small><label>at an assumed <span style="white-space:nowrap">Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</span></label></small></div></article>
+<article id="money" class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg></span><div>Financial impact<strong id="cost">—</strong><small><label>at an assumed <span style="white-space:nowrap">Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</span></label></small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><div>Higher usage streak<strong id="streak">—</strong><small>Consecutive flagged days</small></div></article>
 </div>
 <div class="grid">
@@ -358,6 +369,7 @@ dd{font-size:15px;margin:0}
 <label>Hours until next supply <input type="number" step="any" name="hours_until_supply" min="0" value="10" required></label>
 <label>Tanker lead time (h) <input type="number" step="any" name="tanker_lead_hours" min="0" value="3" required></label>
 </div>
+<p id="tankNote" hidden>Only a manager can change tank settings</p>
 <p class="muted">Tank estimates assume steady outflow.</p>
 </form></section>
 <section id="inspection" data-views="dashboard tickets"><div class="row"><h2><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection ticket</h2><span class="tag" hidden id="status"></span></div>
@@ -368,7 +380,8 @@ dd{font-size:15px;margin:0}
 <div><dt>Excess usage</dt><dd id="alertLoss"></dd></div>
 </dl></div>
 <div class="panel"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b id="abnormal">No alert</b><p id="check" hidden>Check for possible water loss (for example a pipe leak or stuck float valve).</p></div>
-<button class="group" id="confirm" data-views="tickets" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+<button class="group" id="confirm" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+<div id="managerOnly" hidden><p>Only a manager can confirm an inspection.</p></div>
 <div role="status" id="result"></div>
 <a class="open group" data-views="dashboard" href="#tickets">Open inspection tickets <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></section>
 <section id="session" data-views="tickets">
@@ -429,6 +442,26 @@ const titles = new Map([
   ['planning','Tank Planning'], ['tickets','Inspection Tickets']
 ])
 let view, viewVersion = 0
+const managerActions = new Set(['loadData','seeMoney','editTariff','editTank','confirmTicket'])
+function can(action) {
+  return managerActions.has(action) && $('role').value === 'manager'
+}
+
+function renderAccess() {
+  $('money').hidden = !can('seeMoney')
+  $('tariff').disabled = !can('editTariff')
+  $('file').disabled = !can('loadData')
+  $('tankNote').hidden = can('editTank')
+  $('flow').hidden = !can('editTank')
+  for (const field of plan.querySelectorAll('.fields input')) {
+    field.hidden = !can('editTank')
+    field.nextElementSibling.hidden = can('editTank')
+  }
+  $('confirm').hidden = view !== 'tickets' || !can('confirmTicket')
+  $('managerOnly').hidden = view !== 'tickets' || can('confirmTicket')
+  intro()
+}
+
 function intro() {
   const h = new Date().getHours()
   const home = view === 'dashboard'
@@ -442,8 +475,9 @@ function intro() {
     planning:'Load readings or enter your tank details to plan the next supply.',
     tickets:'Load readings to check for an inspection ticket.'
   }
-  $('subtitle').textContent = date ? 'Water overview as of '+date+(source.sample?' (sample data)':' (CSV)') : empty[view]
-  $('sample').hidden = $('choose').hidden = !home && !!date
+  $('subtitle').textContent = date ? 'Water overview as of '+date+(source.sample?' (sample data)':' (CSV)') :
+    can('loadData') ? empty[view] : 'Waiting for a manager to load water readings.'
+  $('sample').hidden = $('choose').hidden = !can('loadData') || (!home && !!date)
 }
 function route() {
   const hash = location.hash.slice(1)
@@ -464,7 +498,7 @@ function route() {
   for (const block of document.querySelectorAll('[data-views]'))
     block.hidden = !block.dataset.views.split(' ').includes(view)
   $('result').textContent = ''
-  intro()
+  renderAccess()
   draw()
   window.scrollTo({top:0,behavior:'instant'})
   if (viewVersion>1 || hash) $('heading').focus({preventScroll:true})
@@ -633,7 +667,7 @@ function showTicket(id, mock=false) {
   $('badge').textContent = $('badge').hidden ? '' : '1'
   $('details').hidden = $('check').hidden = !id
   if (!id) $('abnormal').textContent = 'No alert'
-  $('confirm').disabled = pending || !id || mock
+  $('confirm').disabled = !can('confirmTicket') || pending || !id || mock
 }
 function overview(alert) {
   const last = days.at(-1)
@@ -670,6 +704,7 @@ async function dashboard(version) {
   if (!source || version !== dashboardVersion) return
   const tariff = $('tariff').valueAsNumber
   if (!$('tariff').checkValidity()) {
+    if (!can('editTariff')) return
     $('notice').textContent = 'Enter a non-negative assumed tariff.'
     return
   }
@@ -695,6 +730,7 @@ async function dashboard(version) {
   }
 }
 async function load(file) {
+  if (!can('loadData')) return
   const version = ++dashboardVersion
   source = null
   resetDashboard()
@@ -721,7 +757,7 @@ $('file').onchange = e => {
   e.target.value = ''
 }
 $('tariff').oninput = () => {
-  if (!source) return
+  if (!can('editTariff') || !source) return
   $('cost').textContent = '—'
   clearTimeout(tariffTimer)
   tariffTimer = setTimeout(dashboard,150,++dashboardVersion)
@@ -729,9 +765,17 @@ $('tariff').oninput = () => {
 
 let planVersion = 0, timer
 const plan = $('plan')
+// Keep the original inputs in FormData even when a role changes during the debounce.
+for (const field of plan.querySelectorAll('.fields input')) {
+  const value = document.createElement('span')
+  value.className = 'value'
+  field.after(value)
+}
 function schedulePlan() {
   const version = ++planVersion
   clearTimeout(timer)
+  for (const field of plan.querySelectorAll('.fields input'))
+    field.nextElementSibling.textContent = field.validity.valid ? field.value : '—'
   $('rate').textContent = plan.elements.outflow_l_per_hr.value+' L/hr'
   $('flow').setAttribute('aria-valuetext', $('rate').textContent)
   const valid = $('level').checkValidity() && $('capacity').checkValidity()
@@ -785,8 +829,11 @@ schedulePlan()
 resetDashboard()
 
 $('role').onchange = () => {
-  intro()
   $('result').textContent = ''
+  if ($('notice').textContent !== MOCK) $('notice').textContent = ''
+  renderAccess()
+  showTicket(ticket, savedDashboard)
+  $('roleStatus').textContent = 'Now viewing as '+$('role').selectedOptions[0].text
 }
 $('confirm').onclick = async () => {
   const id = ticket, started = viewVersion
