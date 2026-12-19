@@ -58,14 +58,14 @@ strong{display:block;font-size:clamp(28px,2vw,32px);letter-spacing:-.045em;line-
 input[type=number]{border:0;border-bottom:1px dashed #929ba7;background:transparent;padding:0 2px;font-weight:700;color:#111;width:5ch;appearance:textfield}
 input::-webkit-inner-spin-button{appearance:none}
 input[type=number]:hover{background:var(--pale)}
-#tariff{width:3.5ch;text-align:center}
+#tariff{width:3ch;text-align:center}
 #risk[data-state=RESTRICT]{background:#fff4de;color:#754406;border-left:4px solid #b7791f}
 .reservoir{display:grid;grid-template-columns:51% 49%;align-items:center;margin-top:10px}
 .tank{width:100%;height:215px}
 .metrics{border-left:var(--edge);padding-left:20px;display:grid;gap:16px}
 .metrics b{display:block;color:#111;font-size:20px}
 .metrics input{font-size:inherit}
-canvas{display:block;width:100%;height:184px}
+canvas{display:block;width:100%;height:178px}
 .legend{display:flex;justify-content:center;gap:18px}
 .legend span:before{content:"";display:inline-block;background:var(--blue);width:10px;height:10px;border-radius:50%;margin-right:7px}
 .legend span:nth-child(2):before{border-top:2px dashed #858e9b;background:none;width:20px;height:3px;border-radius:0}
@@ -98,7 +98,7 @@ article small,.metrics label{font-size:12px}
 .tile{width:40px;height:42px}
 .tank{height:176px}
 .metrics{padding-left:12px;gap:10px}
-canvas{height:144px}
+canvas{height:138px}
 .panel{padding:9px;margin:8px 0}
 h2{font-size:19px}
 nav a{padding:12px 9px;gap:10px}
@@ -155,9 +155,9 @@ button,a{transition:background-color .15s}
 .intro{margin:14px 0}
 .brand{font-size:11px;gap:5px}
 .panel{padding:10px;margin:9px 0}
-.tank{height:201px}
+.tank{height:196px}
 .grid section{padding-block:14px}
-.metrics input[type=number]{width:3.8ch}
+.metrics input[type=number]{width:4.5ch}
 }
 @media(min-width:1161px) and (max-height:780px){
 :root{--gap:10px}
@@ -167,7 +167,7 @@ header{height:41px}
 h1{font-size:27px}
 .intro p{font-size:14px}
 article,.grid section{padding-block:9px}
-.tank{height:164px}
+.tank{height:158px}
 .reservoir{margin-top:4px}
 .panel{margin:6px 0;padding:7px 10px}
 .panel p{font-size:12px}
@@ -178,9 +178,17 @@ footer{padding:7px}
 @media(max-width:600px){
 .actions{display:grid;grid-template-columns:1fr 1fr}
 .chip{grid-column:1/-1;justify-self:start}
-.metrics input[type=number]{width:4ch}
+.metrics input[type=number]{width:4.5ch}
 #confirm{justify-content:center}
 }
+.ranges{display:flex;border:var(--edge);border-radius:20px;padding:2px}
+.ranges button{border:0;padding:5px 9px;font-size:12px;font-weight:500}
+.ranges [aria-pressed=true]{background:var(--pale);color:#104b9b;font-weight:700}
+.plot{position:relative}
+#tip{position:absolute;background:#115dcc;color:white;white-space:pre-line;font-size:12px;border-radius:10px;padding:7px 10px;pointer-events:none;box-shadow:0 3px 7px #0002}
+#chart{touch-action:pan-y}
+@media(max-width:1360px){.ranges button{padding:4px 7px}}
+@media(max-width:600px){.ranges button{padding:6px 12px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -225,7 +233,7 @@ footer{padding:7px}
 <div class="cards">
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span><div>Latest day's usage<strong id="latest">—</strong><small id="delta">Awaiting readings</small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-waves"/></svg></span><div>Excess usage<strong id="loss">—</strong><small>possible hidden loss</small></div></article>
-<article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg></span><div>Financial impact<strong id="cost">—</strong><small><label>at an assumed Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</label></small></div></article>
+<article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg></span><div>Financial impact<strong id="cost">—</strong><small><label>at an assumed <span style="white-space:nowrap">Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</span></label></small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><div>Higher usage streak<strong id="streak">—</strong><small>Consecutive flagged days</small></div></article>
 </div>
 <div class="grid">
@@ -248,8 +256,14 @@ footer{padding:7px}
 <div class="group"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><label>Next scheduled supply<b><input type="number" step="any" form="plan" name="hours_until_supply" min="0" value="10" required> hrs</b></label></div>
 <div class="group"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg><label>Tanker lead time<b><input type="number" step="any" form="plan" name="tanker_lead_hours" min="0" value="3" required> hrs</b></label></div>
 </div></div></section>
-<section id="usage"><div class="row"><h2>Consumption trend</h2></div>
-<canvas id="chart" role="img" aria-label="Daily water usage"></canvas>
+<section id="usage"><div class="row"><h2>Consumption trend</h2>
+<div class="ranges" role="group" aria-label="Chart range">
+<button value="7" aria-pressed="false">Last 7 days</button>
+<button value="14" aria-pressed="false">14 days</button>
+<button value="30" aria-pressed="true">30 days</button>
+</div></div>
+<div class="plot"><canvas id="chart" role="img" aria-label="Daily water usage. Use left and right arrows to explore days." aria-describedby="summary"></canvas>
+<div id="tip" role="status" hidden></div></div>
 <div class="legend"><span>Actual usage</span><span>Expected</span><span>Flagged day</span></div>
 <div id="summary" role="status"></div><small>Flags a loss, does not locate it.</small></section>
 <section id="planning"><h2><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg>Tanker planning</h2>
@@ -324,59 +338,122 @@ let days = []
 const chart = $('chart')
 const dateLabel = d => new Date(d.date+'T00:00:00Z').toLocaleDateString('en-GB',
   {day:'numeric',month:'short',timeZone:'UTC'})
+let range = 30, points = [], selected = -1
+const tip = $('tip')
 function draw() {
   const w = chart.clientWidth, h = chart.clientHeight, ratio = devicePixelRatio
   chart.width = w*ratio
   chart.height = h*ratio
   const c = chart.getContext('2d')
   c.scale(ratio,ratio)
-  c.font = '12px system-ui'
-  const top = days.reduce((max,d) => Math.max(max,d.usage_kl,d.expected_kl),0)
-  const step = (w-56)/days.length
-  const x = i => 36+(i+.5)*step
-  const y = v => h-34-v/(top || 1)*(h-74)
-  c.fillStyle = '#596359'
-  c.textAlign = 'right'
-  for (const value of new Set(days.length ? [0,top/2,top] : [0])) {
-    c.fillText(+value.toFixed(2),31,y(value)+4,30)
-    c.fillRect(36,y(value),w-46,.5)
-  }
+  c.font = '12px Inter, sans-serif'
   c.textAlign = 'center'
-  const interval = Math.ceil(65/step)
-  days.forEach((d,i) => {
-    const mid = x(i), start = y(d.usage_kl), width = step*.76
-    c.fillStyle = d.flagged ? '#b5523b' : '#7a9b6b'
-    c.fillRect(mid-width/2,start,width,y(0)-start)
-    if (d.flagged) {
-      c.save()
-      c.beginPath()
-      c.rect(mid-width/2,start,width,y(0)-start)
-      c.clip()
-      c.strokeStyle = '#fff'
-      c.beginPath()
-      for (let a=start-width;a<h;a+=6) {
-        c.moveTo(mid-width/2,a+width)
-        c.lineTo(mid+width/2,a)
-      }
-      c.stroke()
-      c.restore()
-      c.fillStyle = '#943923'
-      c.fillText('!',mid,start-7)
+  c.fillStyle = '#515862'
+  tip.hidden = true
+  selected = -1
+  chart.tabIndex = days.length ? 0 : -1
+  const series = days.slice(-range)
+  points = []
+  if (!series.length) {
+    c.fillText('Load readings to see the trend',w/2,h/2)
+    return
+  }
+  const max = Math.max(...series.flatMap(d => [d.usage_kl,d.expected_kl]))
+  const tick = max ? Math.ceil(max/4) : 0
+  const bottom = h-25
+  const y = v => bottom-v*(bottom-26)/(4*tick || 1)
+  const step = (w-80)/Math.max(1,series.length-1)
+  c.textAlign = 'right'
+  for (let n=0;n<=(tick?4:0);n++) {
+    const line = y(n*tick)
+    c.fillStyle = '#515862'
+    c.fillText(n*tick+' kL',43,line+4,42)
+    c.fillStyle = '#e7e6e4'
+    c.fillRect(50,line,w-62,1)
+  }
+  points = series.map((d,i)=>({d,x:series.length===1?w/2:56+i*step,y:y(d.usage_kl)}))
+  function trace(key) {
+    c.beginPath()
+    let prev
+    for (const {d,x} of points) {
+      if (d[key] == null) { prev = null; continue }
+      const value = y(d[key])
+      if (prev) c.bezierCurveTo(x-step*.6,prev.y,x-step*.4,value,x,value)
+      else c.moveTo(x,value)
+      prev = {y:value}
     }
-    c.fillStyle = '#596359'
-    if ((days.length-1-i)%interval === 0) c.fillText(dateLabel(d),Math.min(mid,w-23),h-10)
-  })
-  c.beginPath()
-  c.strokeStyle = '#22392e'
-  c.lineWidth = 2
-  days.forEach((d,i) => {
-    if (d.expected_kl == null) return
-    c.lineTo(x(i),y(d.expected_kl))
-    c.fillStyle = '#22392e'
-    c.fillRect(x(i)-1.5,y(d.expected_kl)-1.5,3,3)
-  })
+  }
+  trace('usage_kl')
+  c.lineWidth = 2.5
+  c.strokeStyle = '#1f6feb'
   c.stroke()
+  c.lineTo(points.at(-1).x,bottom)
+  c.lineTo(points[0].x,bottom)
+  c.fillStyle = '#1f6feb18'
+  c.fill()
+  trace('expected_kl')
+  c.setLineDash([6,5])
+  c.lineWidth = 2
+  c.strokeStyle = '#818998'
+  c.stroke()
+  c.setLineDash([])
+  c.textAlign = 'center'
+  points.forEach(({d,x,y:actual},i)=>{
+    if (d.expected_kl != null) {
+      c.beginPath()
+      c.arc(x,y(d.expected_kl),2.3,0,2*Math.PI)
+      c.fillStyle = '#818998'
+      c.fill()
+    }
+    c.beginPath()
+    if (d.flagged) {
+      c.fillStyle = '#aa312e'
+      c.fillText('!',x,actual-9)
+      c.moveTo(x,actual-6)
+      c.lineTo(x+6,actual)
+      c.lineTo(x,actual+6)
+      c.lineTo(x-6,actual)
+      c.closePath()
+    } else c.arc(x,actual,range===30?3.4:5,0,2*Math.PI)
+    c.fillStyle = d.flagged ? '#d9534f' : '#1f6feb'
+    c.fill()
+    c.lineWidth = 1.2
+    c.strokeStyle = 'white'
+    c.stroke()
+    c.fillStyle = '#515862'
+    if ((points.length-1-i)%Math.ceil(62/step)===0) c.fillText(dateLabel(d),x,h-5)
+  })
 }
+function highlight(i) {
+  if (!points.length) return
+  selected = Math.max(0,Math.min(i,points.length-1))
+  const {d,x,y} = points[selected]
+  tip.textContent = d.date+(d.flagged?' · Flagged day':'')+'\nUsage '+d.usage_kl+' kL\nExpected '+(d.expected_kl==null?'n/a':d.expected_kl+' kL')
+  tip.hidden = false
+  tip.style.left = Math.max(0,Math.min(x-tip.offsetWidth/2,chart.clientWidth-tip.offsetWidth))+'px'
+  tip.style.top = (y>tip.offsetHeight+12 ? y-tip.offsetHeight-10 : y+10)+'px'
+}
+chart.onpointermove = chart.onpointerdown = e => {
+  const nearest = points.reduce((a,p,i)=>Math.abs(e.offsetX-p.x)<Math.abs(e.offsetX-points[a].x)?i:a,0)
+  highlight(nearest)
+}
+chart.onfocus = () => highlight(selected<0 ? points.length-1 : selected)
+chart.onblur = () => { tip.hidden = true; selected = -1 }
+chart.onpointerleave = () => { if (document.activeElement !== chart) chart.onblur() }
+chart.onkeydown = e => {
+  if (e.key==='Escape') tip.hidden = true
+  if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+    e.preventDefault()
+    highlight(selected+(e.key==='ArrowLeft'?-1:1))
+  }
+}
+const ranges = document.querySelectorAll('.ranges button')
+for (const button of ranges) button.onclick = () => {
+  range = +button.value
+  for (const b of ranges) b.setAttribute('aria-pressed',b===button)
+  draw()
+}
+document.fonts.ready.then(draw)
 new ResizeObserver(draw).observe(chart)
 
 let source, dashboardVersion = 0, tariffTimer, ticket, pending = false, savedDashboard = false
