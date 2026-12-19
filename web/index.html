@@ -228,6 +228,29 @@ tbody th{font-weight:500}
 th,td{padding:10px 3px;font-size:13px}
 .flag{gap:2px}
 }
+[data-view=planning] .grid section{padding:24px}
+[data-view=planning] .reservoir{grid-template-columns:1fr}
+[data-view=planning] .tank{height:245px}
+[data-view=planning] .metrics{border:0;border-top:var(--edge);padding:18px 0 0;margin-top:18px;grid-template-columns:repeat(3,1fr)}
+[data-view=planning] .metrics .group{align-items:flex-start}
+[data-view=planning] .metrics .i{color:#1057b9}
+[data-view=planning] .metrics b{margin-top:6px}
+[data-view=planning] .panel{padding:16px;margin:18px 0}
+#plan{margin-top:20px}
+#flow{margin:12px 0}
+#rate{color:#1057b9}
+.fields label{font-size:15px;color:#303a47;font-weight:500}
+.fields input[type=number]{border-color:#c5ccd5;font-weight:500}
+#plan p{margin-top:16px}
+@media(max-width:1400px){
+[data-view=planning] .metrics .i{display:none}
+}
+@media(max-width:600px){
+[data-view=planning] .grid section{padding:16px}
+[data-view=planning] .tank{height:190px}
+[data-view=planning] .metrics{gap:10px}
+[data-view=planning] .metrics b{font-size:16px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -317,7 +340,9 @@ th,td{padding:10px 3px;font-size:13px}
 <label>Capacity (L) <input id="capacity" name="capacity_l" type="number" min="1" value="40000" required></label>
 <label>Hours until next supply <input type="number" step="any" name="hours_until_supply" min="0" value="10" required></label>
 <label>Tanker lead time (h) <input type="number" step="any" name="tanker_lead_hours" min="0" value="3" required></label>
-</div></form></section>
+</div>
+<p class="muted">Tank estimates assume steady outflow.</p>
+</form></section>
 <section id="inspection" data-views="dashboard tickets"><div class="row"><h2><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection ticket</h2><span class="tag" hidden id="status"></span></div>
 <div class="panel"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b id="abnormal">No alert</b><p id="check" hidden>Check for possible water loss (for example a pipe leak or stuck float valve).</p></div>
 <button class="group" id="confirm" data-views="tickets" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
@@ -331,7 +356,7 @@ th,td{padding:10px 3px;font-size:13px}
 <tbody id="readings"></tbody>
 </table>
 </section>
-<footer>Synthetic demo data · A person must inspect any possible hidden loss. Tank estimates assume steady outflow.</footer>
+<footer>Synthetic demo data · A person must inspect any possible hidden loss.<span data-views="dashboard usage tickets"> Tank estimates assume steady outflow.</span></footer>
 </div></main>
 <script>
 const $ = id => document.getElementById(id)
