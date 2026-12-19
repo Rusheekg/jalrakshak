@@ -19,3 +19,13 @@ Synthetic demo data, not claims. Engine run at Rs 75/kL (assumed tariff), 3 buil
 - Apartments Tower C (data/building-c.csv): alert 2026-12-17, excess 27.17 kL/day, Rs 2038/day, flagged 15, 16, 17, 18 Dec (+22% hidden loss from 15 Dec, ~118 kL/day base).
 - `/confirm` takes `ticket_id` as an opaque string, so `JR-A-2026-12-18` / `JR-C-2026-12-18` work unchanged.
 - B and C weekend bases sit within 10% of weekdays so the 14-day fallback baseline raises no false flags in the first weeks.
+
+## Demo buildings: tank defaults
+
+These editable settings are demo assumptions. Load sample data restores them and reads the level from the last CSV row. Switching buildings or roles preserves edits for each building.
+
+| Building | CSV level | Capacity (L) | Outflow (L/hr) | Supply in (h) | Lead (h) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hostel Block A | 32% | 40000 | 2050 | 10 | 3 |
+| Hostel Block B | 55% | 30000 | 1000 | 10 | 3 |
+| Apartments Tower C | 55% | 120000 | 6000 | 10 | 3 |
