@@ -3,177 +3,271 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JalRakshak | Water early warning</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--ink:#22392e;--sage:#7a9b6b;--gold:#c8963c;--line:#d9d6cb;--loss:#b5523b;--serif:"Playfair Display",Georgia,serif}
 *{box-sizing:border-box}
-html{scroll-padding-top:44px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.strip,#summary{text-wrap:balance}
-body{margin:0;background:#f7f5f0;color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif}
-.strip{position:sticky;top:0;z-index:1;text-align:center;background:var(--ink);color:#f7f5f0;padding:9px;font-size:12px;letter-spacing:.09em}
-.wrap{width:min(1100px,100% - 48px);margin:auto}
-header,.row,.points,.actions,.stats{display:flex;align-items:center;gap:12px}
-header,.row,.points{justify-content:space-between}
-header{padding:15px 0}
-.brand{font:25px var(--serif)}
-small,label,p,footer,.legend{color:#596359}
-small,label,.legend,footer{font-size:13px}
+:root{--blue:#1f6feb;--pale:#e8f1fe;--edge:1px solid #e7e2da;--gap:18px;--rail:clamp(220px,18vw,260px);scroll-padding-top:40px}
+body{margin:0;background:#fbf8f5;color:#111;font:14px/1.4 Inter,Arial,sans-serif}
+a,button,input,select{font:inherit;color:inherit;accent-color:var(--blue)}
+a,button,select{cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button,.chip,.arrow{border:var(--edge);padding:10px 16px;border-radius:22px;background:white;font-weight:600;white-space:nowrap}
+button:disabled{opacity:.6;cursor:default}
+button:enabled:hover,a:hover,select:hover,input:hover{background-color:var(--pale)}
+#sample,#confirm,.arrow,nav a[aria-current]{background:#111;color:white;border-color:#111}
+#sample:hover,#confirm:enabled:hover,.arrow:hover,nav a[aria-current]:hover{background:#303c50}
+svg{display:block}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row,.group,nav a,.tile,.chip,.panel,h2{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+[hidden]{display:none!important}
+aside{position:fixed;inset:0 auto 0 0;width:var(--rail);padding:34px 18px 14px;background:white;border-right:var(--edge);display:flex;flex-direction:column;overflow:auto}
+.brand{align-self:center;font-size:12px}
+.brand b{display:block;font-size:25px;letter-spacing:-1px}
+.brand .i{color:var(--blue);width:39px;height:45px;stroke-width:3}
+nav{margin:56px 0 auto}
+nav a{padding:13px 14px;border-radius:14px;margin-bottom:6px;gap:16px;font-weight:600;white-space:nowrap}
+#badge,.tag{background:var(--pale);color:#103e73;border-radius:14px;padding:4px 10px;font-size:13px;font-weight:600}
+#badge{margin-left:auto;padding:2px 8px}
+.campus{width:100%;flex:none}
+main{margin-left:var(--rail)}
+.strip{position:sticky;top:0;background:var(--pale);text-align:center;color:#184878;padding:6px;font-size:11px;font-weight:600;letter-spacing:.07em;z-index:3}
+.wrap{max-width:1500px;margin:auto;padding:0 2vw}
+header{height:60px;border-bottom:var(--edge);font-weight:600;font-size:16px}
+select{padding:7px;border:0;background:transparent;border-radius:10px}
+small,footer,.legend,.muted,.metrics label,.fields{color:#515862;font-size:13px;font-weight:400}
 small{display:block}
-input,select,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:white;padding:7px}
-select{margin-left:8px}
-button{height:48px;padding:0 20px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:white;font-weight:500;cursor:pointer}
-button:hover{background:#395641}
-button:disabled{opacity:.55;cursor:default}
-#choose{background:transparent;color:var(--ink)}
-#choose:hover{background:#fff8}
-.hero{background:#eaeae1;padding:52px 0 36px}
-.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:6%}
-.hero .grid{align-items:center}
-.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:600;color:#586452}
-.eyebrow:before{content:"";display:inline-block;background:var(--sage);width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:2px}
-h1,h2,h3{font:400 60px/1.03 var(--serif);letter-spacing:-.035em;margin:18px 0}
-em{color:#68885b}
-.hero p{max-width:470px;font-size:16px;line-height:1.65;margin:0 0 24px}
-.stats{margin-top:21px;gap:36px;align-items:start}
-.stats strong{display:block;font-size:28px;font-weight:600}
-#tariff{width:65px;padding:3px}
-.rate-unit{white-space:nowrap}
-.art{width:100%;max-width:395px;justify-self:center}
-.hero:after{content:"";display:block;width:72px;border-bottom:1px solid var(--gold);margin:18px auto -14px}
-.points{padding:26px 0;font-weight:600;border-bottom:1px solid var(--line)}
-.points span:before{content:"◇";color:var(--gold);margin-right:10px}
-main.grid{padding:65px 0;align-items:start}
-h2{font-size:40px;margin:0 0 20px}
-section h2,footer{border-bottom:1px solid var(--line);padding-bottom:20px}
-section,aside{min-width:0}
-canvas{width:100%;height:300px;display:block}
-.legend{display:flex;gap:15px;flex-wrap:wrap}
-.legend span:before{content:"";display:inline-block;width:14px;height:10px;background:var(--sage);margin-right:6px}
-.legend span:nth-child(2):before{height:2px;background:var(--ink);vertical-align:middle}
-.legend span:last-child:before{content:"///";background:var(--loss);color:white;line-height:10px;font-weight:bold;text-align:center}
-aside{padding:22px;border-radius:28px;background:#efebe0}
-aside h2{font-size:30px;margin:0 0 12px}
-article{border-radius:18px;border:1px solid var(--line);padding:20px;background:white;font-size:14px}
-article+article{margin-top:14px}
-h3{font-size:36px;margin:0}
-#order:not(:empty){display:block;margin-top:6px;font-size:21px;line-height:1.25;font-weight:600}
-article p{margin:6px 0}
-progress,input[type=range]{width:100%;accent-color:var(--ink);padding:0;margin:10px 0}
-progress{height:10px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fields input{display:block;width:100%;margin-top:4px}
-#status{border-radius:20px;background:#eaeae1;padding:4px 10px}
-#confirm{margin-top:14px}
-#result:not(:empty){background:var(--ink);color:white;padding:12px 16px;margin-top:12px;border-radius:10px;font-size:19px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-#result[data-code="403"]{background:#813826}
-#result[data-code="409"]{background:#f8ebca;color:#513811;border-left:4px solid var(--gold)}
-#result small{color:inherit;font-size:15px;font-weight:500;margin-top:4px}
-.notice{color:#923e2d;font-size:14px}
-footer{border-top:1px solid var(--line);padding:20px 0}
-@media(min-width:801px) and (max-height:760px){
-aside{padding-block:12px}
-article{padding-block:12px}
-article+article{margin-top:10px}
-progress,input[type=range]{margin-block:6px}
-.fields{row-gap:6px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,2.3vw,36px);letter-spacing:-.045em}
+h2{font-size:21px;letter-spacing:-.035em}
+h3{font-size:23px;letter-spacing:-.03em}
+.intro{margin:20px 0}
+.intro p{color:#515862;font-size:16px}
+.chip{background:transparent;font-weight:500}
+.notice{color:#92322e}
+.notice:not(:empty){margin-bottom:10px}
+.cards,.grid{display:grid;gap:var(--gap)}
+.cards{grid-template-columns:repeat(4,1fr);margin-bottom:var(--gap)}
+.grid{grid-template-columns:46fr 54fr}
+article,section{background:white;border:var(--edge);border-radius:24px;box-shadow:0 3px 8px #42270004;min-width:0;padding:17px 20px}
+article{font-weight:500}
+.tile{background:var(--pale);color:#095199;border-radius:15px;width:48px;height:48px;flex:none;justify-content:center}
+.tile .i{width:28px;height:28px}
+strong{display:block;font-size:clamp(28px,2vw,32px);letter-spacing:-.045em;line-height:1.3;overflow-wrap:anywhere}
+#delta{color:#44668b}
+input[type=number]{border:0;border-bottom:1px dashed #929ba7;background:transparent;padding:0 2px;font-weight:700;color:#111;width:5ch;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+input[type=number]:hover{background:var(--pale)}
+#tariff{width:3.5ch;text-align:center}
+#risk[data-state=RESTRICT]{background:#fff4de;color:#754406;border-left:4px solid #b7791f}
+.reservoir{display:grid;grid-template-columns:51% 49%;align-items:center;margin-top:10px}
+.tank{width:100%;height:215px}
+.metrics{border-left:var(--edge);padding-left:20px;display:grid;gap:16px}
+.metrics b{display:block;color:#111;font-size:20px}
+.metrics input{font-size:inherit}
+canvas{display:block;width:100%;height:184px}
+.legend{display:flex;justify-content:center;gap:18px}
+.legend span:before{content:"";display:inline-block;background:var(--blue);width:10px;height:10px;border-radius:50%;margin-right:7px}
+.legend span:nth-child(2):before{border-top:2px dashed #858e9b;background:none;width:20px;height:3px;border-radius:0}
+.legend span:last-child:before{background:#d9534f;transform:rotate(45deg);border-radius:1px}
+#usage small{text-align:center;margin-top:6px}
+#summary{position:absolute;clip-path:inset(50%)}
+.panel{background:#f0f5fc;border-radius:16px;padding:14px;margin:12px 0}
+.panel>.i{color:#095199;width:32px;height:32px}
+.panel p{font-size:13px;color:#424b58}
+.panel a,.panel button{margin-left:auto}
+.arrow{border-radius:12px;padding:7px 10px}
+#order{color:#154b8c}
+#flow{width:100%;margin:6px 0}
+.fields{display:flex;justify-content:space-between}
+.fields input[type=number]{width:8ch}
+#ticket{font-weight:600}
+#confirm{font-size:13px}
+#result:not(:empty){padding:12px 16px;border-radius:14px;background:#e1f5ef;color:#134c39;font-weight:600;margin-top:10px}
+#result[data-code="403"]{background:#ffedeb;color:#852d28}
+#result[data-code="409"]{background:#fff4de;color:#674311}
+#result small{color:inherit}
+footer{text-align:center;padding:14px}
+@media(max-width:1360px),(max-height:780px){
+:root{--gap:12px}
+.wrap{padding:0 1.5vw}
+header{height:46px}
+.intro{margin:10px 0}
+article,section{padding:12px 15px}
+article small,.metrics label{font-size:12px}
+.tile{width:40px;height:42px}
+.tank{height:176px}
+.metrics{padding-left:12px;gap:10px}
+canvas{height:144px}
+.panel{padding:9px;margin:8px 0}
+h2{font-size:19px}
+nav a{padding:12px 9px;gap:10px}
 }
-@media(max-width:800px){
-html{scroll-padding-top:58px}
-.grid{grid-template-columns:100%;gap:32px}
-.art{display:none}
-.points{align-items:start;flex-direction:column}
-h1{font-size:42px}
-h2{font-size:34px}
-.hero{padding:36px 0 28px}
-main.grid{padding:38px 0}
+@media(max-width:1160px){
+:root{--rail:0px}
+aside{position:static;width:100%;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 14px;gap:10px}
+.campus{display:none}
+nav{display:flex;overflow:auto;margin:0;gap:5px;padding:4px}
+nav a{margin:0}
+.brand b{font-size:19px}
+}
+@media(max-width:960px){
+aside,.intro{flex-direction:column;align-items:stretch}
+.intro{align-items:start}
+.cards{grid-template-columns:repeat(2,1fr)}
+.grid{grid-template-columns:100%}
+.wrap{padding:0 14px}
+.tank{height:200px}
+canvas{height:190px}
+}
+@media(max-width:600px){
+:root{scroll-padding-top:52px}
 .strip{font-size:10px}
+header{height:auto;padding:10px 0;font-size:13px}
 header small{font-size:11px}
-select{display:block;margin:3px 0}
-button{font-size:14px;padding:0 12px}
-.stats{gap:18px;display:grid;grid-template-columns:2fr 3fr}
-.actions{flex-wrap:wrap}
-aside{padding:12px}
-article{padding:14px}
-h3{font-size:clamp(24px,7.8vw,36px)}
+header .group{gap:4px}
+header label{flex-wrap:wrap;justify-content:end;text-align:right}
+header label small{max-width:155px}
+.actions{flex-wrap:wrap;gap:6px}
+.chip{padding:5px 8px;font-size:12px}
+button{padding:9px 11px;font-size:13px}
+article.group{display:block;font-size:13px;padding:12px}
+.tile{width:32px;height:32px;border-radius:10px;margin-bottom:6px}
+.tile .i{width:21px}
+strong{font-size:22px}
+.reservoir{grid-template-columns:48% 52%}
+.metrics .i{display:none}
+.metrics b{font-size:17px}
+.legend{gap:10px;font-size:11px}
+.panel,#usage>.row,.fields{flex-wrap:wrap}
+.panel button{width:100%}
+.panel div{flex:1;min-width:65%}
+.tank{height:auto}
+footer{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+button,a{transition:background-color .15s}
+#wave{animation:drift 6s linear infinite}
+@keyframes drift{to{transform:translateX(-100px)}}
+}
+@media(min-width:1161px){
+.intro{margin:14px 0}
+.brand{font-size:11px;gap:5px}
+.panel{padding:10px;margin:9px 0}
+.tank{height:201px}
+.grid section{padding-block:14px}
+.metrics input[type=number]{width:3.8ch}
+}
+@media(min-width:1161px) and (max-height:780px){
+:root{--gap:10px}
+.strip{padding:4px}
+header{height:41px}
+.intro{margin:7px 0}
+h1{font-size:27px}
+.intro p{font-size:14px}
+article,.grid section{padding-block:9px}
+.tank{height:164px}
+.reservoir{margin-top:4px}
+.panel{margin:6px 0;padding:7px 10px}
+.panel p{font-size:12px}
+#flow{margin:3px 0}
+h3{font-size:20px}
+footer{padding:7px}
+}
+@media(max-width:600px){
+.actions{display:grid;grid-template-columns:1fr 1fr}
+.chip{grid-column:1/-1;justify-self:start}
+.metrics input[type=number]{width:4ch}
+#confirm{justify-content:center}
 }
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M4 10v11h6v-7h4v7h6V10"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 21v-7h3v7m3 0V9h3v12m3 0V3h3v18"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M7 2v6m10-6v6"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="M8 5H4v17h16V5h-4M8 7V4h2a2 2 0 0 1 4 0h2v3zM8 12h8m-8 5h6"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M1 22h22M7 22V2h10v20M7 8H2v14m15-14h5v14M10 7h.5m3 0h.5m-4 5h.5m3 0h.5M11 22v-5h2v5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M17 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM3 21c0-9 18-9 18 0Z"/></symbol>
+<symbol id="i-waves" viewBox="0 0 24 24"><path d="M1 8q3-4 6 0t6 0t5 0t5 0M1 16q3-4 6 0t6 0t5 0t5 0"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><path d="M2 13a6 2.5 0 1 0 12 0 6 2.5 0 1 0-12 0v6c0 4 12 4 12 0v-6M2 16c0 4 12 4 12 0M10 6a6 2.5 0 1 0 12 0 6 2.5 0 1 0-12 0v4M22 6v10q0 2-8 2m8-8q0 2-9 2m9 2q0 2-8 2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 3"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M4 18H1V5h13v13H8m6-10h5l4 6v4h-2m-7 0h3M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m13 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2 1 21h22ZM12 9v5m0 3v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12l6 6L21 5"/></symbol>
+</defs></svg>
+<aside>
+<div class="brand group"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg><div><b>JalRakshak</b>Water Management System</div></div>
+<nav>
+<a href="#dashboard" aria-current="location"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
+<a href="#usage"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Usage &amp; Analysis</a>
+<a href="#planning"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Tank Planning</a>
+<a href="#inspection"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection Tickets<span hidden id="badge"></span></a>
+</nav>
+<svg class="campus" aria-hidden="true" viewBox="0 0 240 126" fill="none" stroke="#292929" stroke-width="1.5" stroke-linejoin="round">
+<path d="M1 123h238M73 123V57l45-10m0 76V28l43-12 32 11v96M161 16v107M115 29v-7l46-13 35 12v7M73 57l45-9M86 79V67l16-3v12zM86 105V92l16-2v13zM173 40l10 3v12m-10 8 10 3v12m-10 7 10 3v10"/>
+<path id="window" d="M130 51V40l20-5v12z"/><use href="#window" y="22"/><use href="#window" y="44"/>
+<g id="tree"><path d="M40 123V86m-8 6 8 8 8-10M40 110c-22 0-26-19-16-26-3-28 34-29 32 0 13 12 1 26-16 26Z"/></g>
+<use href="#tree" transform="translate(187 33) scale(.73)"/>
+<path fill="white" d="M4 123q0-10 10-9 6-14 18 0 11-1 11 9Zm44 0q0-10 10-9 6-14 18 0 11-1 11 9Zm100 0q0-13 13-10 7-19 23-1 16-5 18 11Z"/>
+</svg></aside>
+<main id="dashboard">
 <div class="strip">SYNTHETIC DEMO DATA - JALRAKSHAK FLAGS A LOSS, IT DOES NOT LOCATE IT</div>
-<header class="wrap">
-<div><div class="brand">JalRakshak</div><small>Know before the tank runs dry.</small></div>
-<div><label>Demo role<select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label><small>demo switch, not authentication</small></div>
-</header>
-<div class="hero"><div class="wrap grid">
-<div>
-<div class="eyebrow">WATER EARLY WARNING, HOSTEL TO TANKER</div>
-<h1>Know before<br>the tank <em>runs dry</em>.</h1>
-<p>Spot possible hidden loss in daily readings and see when to order a tanker before the next supply.</p>
-<div class="actions"><button id="sample">Load sample data<span aria-hidden="true">　→</span></button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv" aria-labelledby="choose"></div>
+<div class="wrap">
+<header class="row"><div class="group"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg>Hostel Block A (demo)</div>
+<label class="group"><small>Demo role (demo switch, not authentication)</small><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><select id="role"><option value="manager">Manager</option><option value="resident">Resident</option></select></label></header>
+<div class="intro row"><div><h1 id="greeting"></h1><p id="subtitle"></p></div>
+<div class="actions group"><span class="chip" id="dateChip" hidden><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><time id="date"></time></span>
+<button id="sample">Load sample data</button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv" aria-labelledby="choose"></div></div>
 <div id="notice" class="notice" role="status"></div>
-<div class="stats">
-<div><strong id="loss">—</strong><small>kL/day possible loss</small></div>
-<div><strong id="cost">—</strong><label>Rs/day at an assumed <span class="rate-unit">Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</span></label></div>
-</div></div>
-<svg class="art" viewBox="0 0 400 400" aria-hidden="true">
-<defs>
-<clipPath id="disk"><circle cx="200" cy="200" r="177"/></clipPath>
-<g id="tree" fill="#335541"><path d="M0 0Q-35 -25 0 -92Q35 -25 0 0"/><path stroke="#d3c69b" fill="none" d="M0 8V-65M0 -29l-9 -14M0 -42l7 -11"/></g>
-<g id="windows" fill="#334b38"><path d="M0 0h11v18H0zM24 0h11v18H24zM48 0h11v18H48zM72 0h11v18H72z"/></g>
-</defs>
-<circle cx="200" cy="200" r="198" fill="none" stroke="#c8963c"/>
-<g clip-path="url(#disk)">
-<path fill="#fff4d9" d="M0 0H400V400H0z"/>
-<circle cx="266" cy="129" r="65" fill="#edc574"/>
-<path fill="#cad3b5" d="M0 217Q85 139 194 214Q316 145 400 180V400H0"/>
-<path fill="#91a682" d="M0 232Q98 192 222 244Q347 170 400 223V400H0"/>
-<g stroke="#22392e" fill="none" stroke-width="2"><path d="M72 135q8 -4 14 4q2 -9 12 -10M103 107q7 -3 11 3q4 -8 11 -7M300 87q6 -3 11 4q4 -8 12 -7"/></g>
-<use href="#tree" x="325" y="278"/><use href="#tree" x="47" y="277"/>
-<path fill="#ebd3a0" d="M15 243h120v60H15zM227 222h86v80h-86z"/>
-<path stroke="#354634" stroke-width="7" d="M12 242h126M221 222h96"/>
-<use href="#windows" x="42" y="254"/><use href="#windows" x="229" y="235"/><use href="#windows" x="229" y="266"/>
-<g stroke="#22392e" fill="none">
-<path stroke-width="9" d="M152 172l-12 131M224 172l12 131M147 234h83M188 176v120"/>
-<path stroke-width="4" d="M151 182l78 52-88 60M225 182l-78 52 88 60"/>
-<path fill="#476849" stroke-width="4" d="M119 111Q188 61 257 111v49l-30 24h-78l-30-24z"/>
-<path fill="#22392e" d="M190 93Q248 92 257 111v49l-30 24h-43q47 -43 6 -91"/>
-<path stroke-width="6" d="M112 111h152M113 159h150"/>
-<path stroke="#efce84" stroke-width="2" d="M120 118h136M120 152h136"/>
-<path fill="#fff4d9" stroke="none" d="M188 122q-18 22 0 26q18 -4 0 -26"/>
-<path stroke-width="3" d="M239 101V77h-20v16M248 114v176m-10 -176v176"/>
-<path stroke-dasharray="2 7" stroke-width="10" d="M243 119v164"/>
+<div class="cards">
+<article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span><div>Latest day's usage<strong id="latest">—</strong><small id="delta">Awaiting readings</small></div></article>
+<article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-waves"/></svg></span><div>Excess usage<strong id="loss">—</strong><small>possible hidden loss</small></div></article>
+<article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg></span><div>Financial impact<strong id="cost">—</strong><small><label>at an assumed Rs <input id="tariff" type="number" min="0" step="any" required value="75" aria-label="Assumed tariff in Rs per kL">/kL</label></small></div></article>
+<article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><div>Higher usage streak<strong id="streak">—</strong><small>Consecutive flagged days</small></div></article>
+</div>
+<div class="grid">
+<section id="reservoir"><div class="row"><h2>Reservoir level</h2><span hidden class="tag group" id="risk"><svg class="i" aria-hidden="true"><use id="riskIcon"/></svg><span id="riskText"></span></span></div>
+<div class="reservoir">
+<svg class="tank" viewBox="0 0 240 210" role="img" aria-label="Tank fill">
+<ellipse cx="116" cy="197" rx="112" ry="10" fill="#f3eee9"/>
+<g fill="none" stroke="#17191c" stroke-width="2">
+<path d="M40 57H21q-4 0-4 5v108q0 4 4 4h19" stroke-width="4"/>
+<path d="M47 40V24Q110-6 191 24V40M70 16v19m24-23v19m25-20v20m25-19v19m24-15v19"/>
+<path id="glass" d="M39 46C39 22 199 22 199 46V186C199 204 39 204 39 186Z"/>
 </g>
-<use href="#tree" x="97" y="313"/><use href="#tree" x="281" y="327"/>
-<path fill="#22392e" d="M0 318Q64 258 183 299Q310 257 400 295V400H0"/>
-<path fill="#71937b" d="M0 326Q103 296 238 318T400 316V400H0"/>
-<path stroke="#fae6b6" stroke-width="2" d="M73 332h97m10 0h38m12 11h89m-205 5h77m12 10h57m-115 5h36"/>
-</g></svg>
-</div></div>
-<div class="wrap points"><span>Flags, does not locate</span><span>Assumed tariff, editable</span><span>Synthetic demo data</span></div>
-<main class="wrap grid">
-<section>
-<h2>Usage vs <em>baseline</em>.</h2>
-<div class="legend"><span>Usage (kL)</span><span>Baseline</span><span>Flagged</span></div>
+<clipPath id="bodyClip"><use href="#glass"/></clipPath>
+<g clip-path="url(#bodyClip)"><g id="water" visibility="hidden"><path id="wave" fill="#91d6ff" stroke="#46b1f6" stroke-width="2" d="M0 0q25-7 50 0t50 0t50 0t50 0t50 0t50 0t50 0v200H0Z"/></g><ellipse cx="119" cy="187" rx="80" ry="8" fill="#197ac5" opacity=".09"/></g>
+<use href="#glass" fill="none" stroke="#111" stroke-width="2"/>
+<g text-anchor="middle" font-weight="700"><text id="percent" x="119" y="111" font-size="42">—</text><text id="litres" x="119" y="168" font-size="14" fill="#103e73"></text></g>
+</svg>
+<div class="metrics">
+<div class="group"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><label>Estimated time to empty<b><input type="number" step="any" id="hours" disabled min="0" title="Adjusts outflow to the nearest slider step"> hrs</b></label></div>
+<div class="group"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><label>Next scheduled supply<b><input type="number" step="any" form="plan" name="hours_until_supply" min="0" value="10" required> hrs</b></label></div>
+<div class="group"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg><label>Tanker lead time<b><input type="number" step="any" form="plan" name="tanker_lead_hours" min="0" value="3" required> hrs</b></label></div>
+</div></div></section>
+<section id="usage"><div class="row"><h2>Consumption trend</h2></div>
 <canvas id="chart" role="img" aria-label="Daily water usage"></canvas>
-<div id="summary" role="status">Load sample data or choose a CSV to see daily usage.</div>
-<small>Flags a loss, does not locate it.</small>
-</section>
-<aside><h2>Tank plan</h2>
-<article>
-<div aria-live="polite"><h3 id="decision">—</h3><b id="order"></b><p id="reason">Enter a tank level or load readings.</p><div id="offline" class="notice"></div></div>
-<progress id="gauge" max="100" aria-label="Tank level"></progress>
+<div class="legend"><span>Actual usage</span><span>Expected</span><span>Flagged day</span></div>
+<div id="summary" role="status"></div><small>Flags a loss, does not locate it.</small></section>
+<section id="planning"><h2><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg>Tanker planning</h2>
+<div class="panel" aria-live="polite"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><div><small>Recommended action</small><h3 id="decision">—</h3><b id="order"></b><p id="reason"></p><div id="offline" class="notice"></div></div><a class="arrow" href="#inspection" aria-label="Go to inspection ticket"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
 <form id="plan">
-<div class="row"><label for="flow">Outflow</label><small id="rate"></small></div>
+<div class="row"><label for="flow">Outflow</label><b id="rate"></b></div>
 <input id="flow" aria-label="Outflow in L/hr" type="range" name="outflow_l_per_hr" min="600" max="3000" step="10" value="2050">
 <div class="fields">
-<label>Level (%)<input id="level" name="level_pct" type="number" min="0" max="100" step="any" required></label>
-<label>Capacity (L)<input name="capacity_l" type="number" min="1" value="40000" required></label>
-<label>Supply in (h)<input name="hours_until_supply" type="number" min="0" step="any" value="10" required></label>
-<label>Tanker lead (h)<input name="tanker_lead_hours" type="number" min="0" step="any" value="3" required></label>
-</div></form>
-</article>
-<article><div class="row"><b id="ticket">No active ticket</b><span hidden id="status"></span></div>
-<button id="confirm" disabled>Confirm inspection</button><div role="status" id="result"></div></article>
-</aside></main>
-<footer class="wrap">Synthetic demo data · A person must inspect any possible hidden loss. Tank estimates assume steady outflow.</footer>
+<label>Level (%) <input id="level" name="level_pct" type="number" min="0" max="100" step="any" required></label>
+<label>Capacity (L) <input id="capacity" name="capacity_l" type="number" min="1" value="40000" required></label>
+</div></form></section>
+<section id="inspection"><div class="row"><h2><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection ticket</h2><span class="tag" hidden id="status"></span></div>
+<div class="panel"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b id="abnormal">No alert</b><p id="check" hidden>Check for possible water loss (for example a pipe leak or stuck float valve).</p></div>
+<button class="group" id="confirm" disabled>Review &amp; confirm <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+<div id="ticket"></div><div role="status" id="result"></div></section>
+</div>
+<footer>Synthetic demo data · A person must inspect any possible hidden loss. Tank estimates assume steady outflow.</footer>
+</div></main>
 <script>
 const $ = id => document.getElementById(id)
 const unavailable = "Can't reach the API. Start SAM local."
@@ -211,6 +305,20 @@ function parse(csv) {
   if (!readings.length) throw Error('CSV has no readings.')
   return {readings, level:rows.at(-1)[header.indexOf('tank_level_pct')] || ''}
 }
+
+function greet() {
+  const h = new Date().getHours()
+  $('greeting').textContent = 'Good '+(h<12?'morning':h<18?'afternoon':'evening')+', '+$('role').selectedOptions[0].text
+}
+function activeSection() {
+  for (const link of document.querySelectorAll('nav a')) {
+    if (link.hash === (location.hash || '#dashboard')) link.setAttribute('aria-current','location')
+    else link.removeAttribute('aria-current')
+  }
+}
+window.onhashchange = activeSection
+activeSection()
+greet()
 
 let days = []
 const chart = $('chart')
@@ -280,12 +388,35 @@ function showTicket(id, mock=false) {
   $('ticket').textContent = id ? 'Ticket '+id : 'No active ticket'
   $('status').hidden = !id
   $('status').textContent = confirmed.has(id) ? 'Confirmed' : 'Open'
+  $('badge').hidden = !id || confirmed.has(id)
+  $('badge').textContent = $('badge').hidden ? '' : '1'
+  $('check').hidden = !id
+  if (!id) $('abnormal').textContent = 'No alert'
   $('confirm').disabled = pending || !id || mock
+}
+function overview(alert) {
+  const last = days.at(-1)
+  $('dateChip').hidden = !last
+  const date = last ? new Date(last.date+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''
+  $('date').textContent = date
+  $('subtitle').textContent = last ? 'Water overview as of '+date+(source.sample?' (sample data)':' (CSV)') : 'Load sample data or choose a CSV to see your water overview.'
+  $('latest').textContent = alert && last ? last.usage_kl+' kL' : '—'
+  $('delta').textContent = !last ? 'Awaiting readings' : !alert ? 'No alert' : 'n/a'
+  if (alert && last?.expected_kl) {
+    const pct = 100*(last.usage_kl-last.expected_kl)/last.expected_kl
+    $('delta').textContent = (pct>0?'+':'')+pct.toFixed(1)+'% vs normal'
+  }
+  $('loss').textContent = alert ? alert.excess_kl_per_day+' kL/day' : '—'
+  $('cost').textContent = alert ? 'Rs '+alert.cost_per_day_inr+'/day' : '—'
+  let count = 0
+  while (days.at(-1-count)?.flagged) count++
+  $('streak').textContent = alert ? count+(count===1?' day':' days') : '—'
+  if (alert) $('abnormal').textContent = 'Abnormal usage ('+alert.days.length+' consecutive days)'
 }
 function resetDashboard() {
   days = []
   draw()
-  $('loss').textContent = $('cost').textContent = '—'
+  overview()
   $('summary').textContent = $('notice').textContent = ''
   showTicket(null)
 }
@@ -306,8 +437,7 @@ async function dashboard(version) {
     days = data.days
     draw()
     $('notice').textContent = mock ? MOCK : alert ? '' : 'No alert for these readings.'
-    $('loss').textContent = alert?.excess_kl_per_day ?? '—'
-    $('cost').textContent = alert?.cost_per_day_inr ?? '—'
+    overview(alert)
     const flags = days.filter(d => d.flagged).map(dateLabel)
     $('summary').textContent = (alert ? alert.excess_pct+'% above baseline. ' : 'No alert. ') +
       (flags.length ? 'Flagged days: '+flags.join(', ') : 'No flagged days.')
@@ -358,7 +488,15 @@ function schedulePlan() {
   clearTimeout(timer)
   $('rate').textContent = plan.elements.outflow_l_per_hr.value+' L/hr'
   $('flow').setAttribute('aria-valuetext', $('rate').textContent)
-  $('gauge').value = $('level').value
+  const valid = $('level').checkValidity() && $('capacity').checkValidity()
+  const level = $('level').valueAsNumber, capacity = $('capacity').valueAsNumber
+  $('percent').textContent = valid ? level+'%' : '—'
+  $('litres').textContent = valid ? Math.round(level*capacity/100).toLocaleString('en-IN')+' L / '+capacity.toLocaleString('en-IN')+' L' : ''
+  $('water').setAttribute('visibility',valid && level ? 'visible':'hidden')
+  if (valid) $('water').setAttribute('transform','translate(0 '+(200-1.74*level)+')')
+  $('risk').hidden = true
+  if (document.activeElement !== $('hours')) $('hours').value = ''
+  $('hours').disabled = !valid || !level
   $('decision').textContent = '—'
   $('offline').textContent = $('order').textContent = ''
   if (!plan.checkValidity()) {
@@ -376,6 +514,11 @@ function schedulePlan() {
       const {data,mock} = await post('tank-plan',body,saved && 'tank-plan-'+saved)
       if (version !== planVersion) return
       $('offline').textContent = mock ? MOCK : ''
+      $('hours').value = data.hours_left.toFixed(1)
+      $('risk').hidden = false
+      $('risk').dataset.state = data.decision
+      $('riskIcon').setAttribute('href',data.decision==='MONITOR'?'#i-check':'#i-warn')
+      $('riskText').textContent = {ORDER_TANKER:'At risk',RESTRICT:'Caution',MONITOR:'OK'}[data.decision]
       $('decision').textContent = data.decision.replace('_',' ')
       $('reason').textContent = data.reason
       if (data.decision === 'ORDER_TANKER')
@@ -386,11 +529,22 @@ function schedulePlan() {
     }
   },150)
 }
-plan.oninput = schedulePlan
+// hours_left is an API result. Editing it adjusts the existing outflow slider.
+$('hours').onchange = () => {
+  const hours = $('hours').valueAsNumber
+  if (hours > 0) $('flow').value = $('level').value * $('capacity').value / (100*hours)
+  $('hours').value = ''
+  schedulePlan()
+}
+for (const field of plan.elements) field.oninput = schedulePlan
 plan.onsubmit = e => e.preventDefault()
 schedulePlan()
+resetDashboard()
 
-$('role').onchange = () => $('result').textContent = ''
+$('role').onchange = () => {
+  greet()
+  $('result').textContent = ''
+}
 $('confirm').onclick = async () => {
   const id = ticket
   pending = $('confirm').disabled = $('role').disabled = true
@@ -417,10 +571,7 @@ $('confirm').onclick = async () => {
     pending = $('role').disabled = false
     showTicket(ticket, savedDashboard)
     if (ticket === id) {
-      const panel = result.closest('aside')
-      const fits = panel.offsetHeight + document.querySelector('.strip').offsetHeight + 4 <= innerHeight
-      if (fits) panel.scrollIntoView({block:'start'})
-      else result.scrollIntoView({block:'nearest'})
+      result.scrollIntoView({block:'nearest'})
     }
   }
 }
