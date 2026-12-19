@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p web/data && cp data/*.csv web/data/",
+  "outputDirectory": "web",
+  "rewrites": [{ "source": "/", "destination": "/index.html" }],
+  "functions": {
+    "api/*.py": {
+      "includeFiles": "{src/**,policy.cedar}",
+      "excludeFiles": "{tests/**,docs/**,contract/**,.dynamodb-local/**,**/*.png,**/*.jpg,web/**,data/**,__pycache__/**}"
+    }
+  }
+}

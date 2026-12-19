@@ -467,10 +467,17 @@ header label{margin-left:auto}
 const $ = id => document.getElementById(id)
 const unavailable = "Can't reach the API. Start SAM local."
 const MOCK = 'MOCK · API unavailable. Showing saved sample results.'
+const LOCAL = ['localhost','127.0.0.1'].includes(location.hostname)
+const API = LOCAL ? 'http://127.0.0.1:3000' : '/api'
+if (!LOCAL && location.protocol !== 'file:') {
+  const n = document.createElement('div'); n.className = 'strip'; n.style.position = 'static'
+  n.textContent = 'Hosted demo: tickets are stored in Redis and reset after 30 minutes. The AWS version (DynamoDB Local + Cedar) is shown in the video.'
+  document.querySelector('.strip').after(n)
+}
 async function post(path, body, fixture) {
   let response
   try {
-    response = await fetch('http://127.0.0.1:3000/' + path, {
+    response = await fetch(API + '/' + path, {
       method:'POST', headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body), signal:AbortSignal.timeout(6000)
     })

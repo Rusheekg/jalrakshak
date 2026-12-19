@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 
 dynamodb-local-metadata.json
+
+.vercel/
+web/data/
