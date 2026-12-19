@@ -307,6 +307,21 @@ header label{margin-left:auto}
 #events li{border-top:var(--edge);padding:10px 0}
 #events small{display:block;margin-top:4px}
 @media(max-width:760px){header.row{height:auto;flex-wrap:wrap}header label.group{order:2;width:100%;justify-content:space-between}}
+
+#report{padding:clamp(16px,3vw,40px);line-height:1.6;background:white;border-radius:18px}
+#report h3{border-top:var(--edge);padding-top:16px;margin:18px 0 6px;color:var(--blue)}
+#report p{margin:4px 0}
+#report .row,#report .group{flex-wrap:wrap}
+#download{background:#111;color:white}
+@media print{
+ @page{size:A4;margin:17mm}
+ body[data-view=reports],main,.wrap{display:block!important;padding:0!important;margin:0!important;width:auto!important}
+ body>*:not(main),main>*:not(.wrap),.wrap>*:not([data-views=reports]),#report .group{display:none!important}
+ #report,#report *{color:black!important;background:white!important;box-shadow:none!important;font-size:11pt}
+ #report{padding:0;border:none}
+ #report h2{font-size:17pt}
+ #report h3{font-size:13pt}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM16 15q0 3-3 4"/></symbol>
@@ -332,6 +347,7 @@ header label{margin-left:auto}
 <a href="#usage"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Usage &amp; Analysis</a>
 <a href="#planning"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Tank Planning</a>
 <a href="#tickets"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection Tickets<span hidden id="badge"></span></a>
+<a id="reportsLink" href="#reports"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Reports</a>
 </nav>
 <svg class="campus" aria-hidden="true" viewBox="0 0 240 126" fill="none" stroke="#292929" stroke-width="1.5" stroke-linejoin="round">
 <path d="M1 123h238M73 123V57l45-10m0 76V28l43-12 32 11v96M161 16v107M115 29v-7l46-13 35 12v7M73 57l45-9M86 79V67l16-3v12zM86 105V92l16-2v13zM173 40l10 3v12m-10 8 10 3v12m-10 7 10 3v10"/>
@@ -356,6 +372,15 @@ header label{margin-left:auto}
 <button id="sample">Load sample data</button><button id="choose">Choose CSV</button><input hidden type="file" id="file" accept=".csv" aria-labelledby="choose"></div></div>
 <div id="portfolio" data-views="dashboard"><b>Portfolio</b></div>
 <div id="notice" class="notice" role="status"></div>
+<div data-views="reports" hidden>
+<p id="restricted">Reports are available to managers. <a href="#dashboard"><u>Back to dashboard</u></a></p>
+<section id="report" hidden>
+<div class="row"><h2 id="reportTitle"></h2><div class="group"><button id="print">Print or save as PDF</button><button id="download">Download CSV</button></div></div>
+<small>Synthetic demo data · Flags a loss, does not locate it.</small>
+<h3>Possible hidden loss</h3><p id="reportFlags"></p><p id="reportLoss"></p>
+<h3>Tank plan</h3><strong id="reportPlan"></strong><p id="reportReason"></p><p id="reportInputs"></p>
+<h3>Inspection ticket</h3><p id="reportTicket"></p>
+</section></div>
 <div class="cards" data-views="dashboard usage">
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span><div>Latest day's usage<strong id="latest">—</strong><small id="delta">Awaiting readings</small></div></article>
 <article class="group"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-waves"/></svg></span><div>Excess usage<strong id="loss">—</strong><small>possible hidden loss</small></div></article>
@@ -475,15 +500,16 @@ function parse(csv) {
 
 const titles = new Map([
   ['dashboard','Dashboard'], ['usage','Usage & Analysis'],
-  ['planning','Tank Planning'], ['tickets','Inspection Tickets']
+  ['planning','Tank Planning'], ['tickets','Inspection Tickets'], ['reports','Reports']
 ])
 let view, viewVersion = 0
-const managerActions = new Set(['loadData','seeMoney','editTariff','editTank','confirmTicket'])
+const managerActions = new Set(['reports','loadData','seeMoney','editTariff','editTank','confirmTicket'])
 function can(action) {
   return managerActions.has(action) && $('role').value === 'manager'
 }
 
 function renderAccess() {
+  $('reportsLink').hidden = !can('reports')
   $('money').hidden = !can('seeMoney')
   $('tariff').disabled = !can('editTariff')
   $('file').disabled = !can('loadData')
@@ -494,7 +520,7 @@ function renderAccess() {
     field.nextElementSibling.hidden = can('editTank')
   }
   $('confirm').hidden = view !== 'tickets' || !can('confirmTicket')
-  $('managerOnly').hidden = view !== 'tickets' || can('confirmTicket')
+  showTicket(ticket,savedDashboard)
   portfolio()
   intro()
 }
@@ -510,6 +536,7 @@ function intro() {
     dashboard:'Load sample data or choose a CSV to see your water overview.',
     usage:'Load readings to compare daily usage with expected usage.',
     planning:'Load readings or enter your tank details to plan the next supply.',
+    reports:'Load readings to prepare a report.',
     tickets:'Load readings to check for an inspection ticket.'
   }
   $('subtitle').textContent = date ? 'Water overview as of '+date+(current.source.sample?' (sample data)':' (CSV)') :
@@ -706,7 +733,9 @@ function showTicket(id, mock=false) {
   if (!id) $('abnormal').textContent = 'No alert'
   const unavailable = pending || !id || mock
   $('confirm').disabled = unavailable || !can('confirmTicket')
+  $('managerOnly').hidden = view !== 'tickets' || !id || can('confirmTicket')
   $('tryConfirm').disabled = unavailable || can('confirmTicket')
+  renderReport()
 }
 function overview(alert) {
   const last = days.at(-1)
@@ -858,7 +887,7 @@ async function refresh(b, file, reuse=false) {
         if (b === current) {
           $('level').value = b.source.level
           schedulePlan()
-        } else b.inputs = {...b.inputs,level_pct:b.source.level}
+        } else if (b.inputs && !b.inputs.level_pct) b.inputs.level_pct = b.source.level
       }
     }
     if (!b.tariff || +b.tariff < 0) throw Error('Enter a non-negative assumed tariff.')
@@ -904,6 +933,35 @@ for (const field of plan.querySelectorAll('.fields input')) {
   value.className = 'value'
   field.after(value)
 }
+function renderReport() {
+  const allowed = can('reports')
+  $('restricted').hidden = allowed
+  $('report').hidden = !allowed || !days.length
+  if (!allowed || !days.length || view !== 'reports') return
+  const a = current.data.alerts[0]
+  $('reportTitle').textContent = current.name+' · '+days.at(-1).date+(current.mock?' · MOCK':'')
+  $('reportFlags').textContent = 'Flagged days: '+(days.filter(d=>d.flagged).map(d=>d.date).join(', ') || 'None')
+  $('reportLoss').textContent = a ? a.excess_kl_per_day+' kL/day · Rs '+a.cost_per_day_inr+
+    '/day at an assumed Rs '+a.tariff_per_kl_inr+'/kL' : 'No alert'
+  $('reportPlan').textContent = [$('decision'),$('order'),$('offline')].map(el=>el.textContent).filter(Boolean).join(' · ')
+  $('reportReason').textContent = $('reason').textContent
+  const inputs = Object.fromEntries(new FormData(plan))
+  $('reportInputs').textContent = !plan.checkValidity() ? '' : 'Level '+inputs.level_pct+'% · Capacity '+inputs.capacity_l+
+    ' L · Supply in '+inputs.hours_until_supply+' h · Lead '+inputs.tanker_lead_hours+
+    ' h · Outflow '+inputs.outflow_l_per_hr+' L/hr'
+  $('reportTicket').textContent = ticket ? ticket+' · '+$('status').textContent : 'No alert'
+}
+$('print').onclick = () => { if (can('reports')) window.print() }
+$('download').onclick = () => {
+  if (!can('reports') || !days.length) return
+  const fields = ['date','usage_kl','expected_kl','excess_kl','flagged']
+  const csv = [fields.join(','),...days.map(day=>fields.map(key=>day[key]).join(','))].join('\r\n')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+  link.download = 'jalrakshak-'+(current.key==='C'?'tower':'block')+'-'+current.key.toLowerCase()+'-'+days.at(-1).date+'.csv'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
 function schedulePlan() {
   const clicked = new Date().toLocaleString()
   const version = ++planVersion
@@ -928,9 +986,11 @@ function schedulePlan() {
   $('offline').textContent = $('order').textContent = ''
   if (!plan.checkValidity()) {
     $('reason').textContent = 'Enter valid tank details or load readings.'
+    renderReport()
     return
   }
   $('reason').textContent = 'Updating plan…'
+  renderReport()
   timer = setTimeout(async () => {
     const body = Object.fromEntries(new FormData(plan))
     for (const key in body) body[key] = Number(body[key])
@@ -958,6 +1018,7 @@ function schedulePlan() {
     } catch (error) {
       if (version === planVersion) $('reason').textContent = error.message
     }
+    renderReport()
   },150)
 }
 for (const field of plan.elements) field.oninput = schedulePlan
@@ -970,7 +1031,6 @@ $('role').onchange = () => {
   $('result').textContent = ''
   $('notice').textContent = current.notice || ''
   renderAccess()
-  showTicket(ticket, savedDashboard)
   $('roleStatus').textContent = 'Now viewing as '+$('role').selectedOptions[0].text
 }
 $('confirm').onclick = $('tryConfirm').onclick = async event => {
