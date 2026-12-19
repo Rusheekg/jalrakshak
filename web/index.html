@@ -253,7 +253,7 @@ th,td{padding:10px 3px;font-size:13px}
 }
 [data-view=tickets] .grid section{padding:24px}
 [data-view=tickets] #ticket{margin-top:10px;color:#515862;font-weight:500}
-#details{display:flex;gap:32px;margin:22px 0}
+#details{display:flex;flex-wrap:wrap;gap:32px;margin:22px 0}
 dt,#attempts time{font-size:14px;color:#515862}
 dd{font-size:20px;font-weight:700;margin:4px 0}
 [data-view=tickets] .panel{padding:18px;margin-block:16px 0}
@@ -264,7 +264,9 @@ dd{font-size:20px;font-weight:700;margin:4px 0}
 @media(max-width:600px){
 [data-view=tickets] .grid section{padding:16px}
 #details{display:grid;gap:10px}
-#details div{display:flex;justify-content:space-between}
+#details div{display:flex;justify-content:space-between;gap:8px}
+#details dd{text-align:right}
+#details small{display:block}
 dd{font-size:15px;margin:0}
 #attempts li{flex-wrap:wrap;gap:6px;font-size:13px}
 }
@@ -436,8 +438,8 @@ header label{margin-left:auto}
 <section id="inspection" data-views="dashboard tickets"><div class="row"><h2><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Inspection ticket</h2><span class="tag" hidden id="status"></span></div>
 <div id="ticket"></div>
 <div data-views="tickets"><dl id="details" hidden>
-<div><dt>Alert date</dt><dd id="alertDate"></dd></div>
-<div><dt>Consecutive days</dt><dd id="alertDays"></dd></div>
+<div><dt>Alert raised:</dt><dd><span id="alertDate"></span> <small>(third flagged day)</small></dd></div>
+<div><dt>Consecutive days so far:</dt><dd id="alertDays"></dd></div>
 <div><dt>Excess usage</dt><dd id="alertLoss"></dd></div>
 </dl></div>
 <div class="panel"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b id="abnormal">No alert</b><p id="check" hidden>Check for possible water loss (for example a pipe leak or stuck float valve).</p></div>
@@ -757,10 +759,10 @@ function overview(alert) {
   $('streak').textContent = alert ? count+(count===1?' day':' days') : '—'
   if (alert) {
     $('alertDate').textContent = alert.alert_date
-    $('alertDays').textContent = alert.days.length
+    $('alertDays').textContent = count
     $('alertLoss').textContent = alert.excess_kl_per_day+' kL/day'
+    $('abnormal').textContent = 'Abnormal usage ('+count+' consecutive days)'
   }
-  if (alert) $('abnormal').textContent = 'Abnormal usage ('+alert.days.length+' consecutive days)'
 }
 function resetDashboard() {
   days = []
