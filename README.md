@@ -1,5 +1,15 @@
 # JalRakshak
 
+## Demo
+
+- **Demo video (2:46, with voice):** https://drive.google.com/file/d/1a2lHEjQ_hIj6lICQQjSWNmTByunS58rY/view?usp=sharing
+- **Silent captioned copy:** [`docs/demo-silent.mp4`](docs/demo-silent.mp4)
+- **Hosted demo** (tickets stored in Redis, not AWS; they reset after 30 minutes): https://jalrakshak-sage.vercel.app
+- **Write-up:** [`docs/WRITEUP.md`](docs/WRITEUP.md)
+
+The AWS-native stack (Lambda-style handler, DynamoDB Local, Cedar policy) runs locally and is what the video shows. It was not deployed to a live AWS account. All data is synthetic. JalRakshak flags a possible loss, it does not locate it.
+
+
 Water early warning for a hostel or apartment block: flags a **possible hidden loss** from daily readings and plans the tank (order a tanker, restrict, or monitor).
 
 **All data is synthetic demo data.** JalRakshak flags a loss, it does not locate it; a person inspects. The maths is deterministic (same-weekday baseline, 3-day persistence rule), not AI/ML. The Rs 75/kL tariff is an editable assumption. The role switch is a demo of the policy, not authentication.
